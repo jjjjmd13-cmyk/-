@@ -1,0 +1,43 @@
+config_version=5
+
+[application]
+
+config/name="철거까지 90초"
+config/description="90 Seconds to Demolition (working title) - P1 graybox"
+config/version="0.1.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "Forward Plus")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Demolition90"
+boot_splash/bg_color=Color(0.07, 0.07, 0.08, 1)
+boot_splash/show_image=false
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom_font="res://assets/fonts/ui_font.tres"
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="props"
+3d_physics/layer_3="loot"
+3d_physics/layer_4="player"
+
+[physics]
+
+common/physics_ticks_per_second=60
+3d/default_gravity=9.8
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=1

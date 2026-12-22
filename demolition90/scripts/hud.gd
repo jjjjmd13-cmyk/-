@@ -1,0 +1,250 @@
+class_name Hud
+extends CanvasLayer
+## 상태를 읽어 표시만 한다. 자체 타이머나 소유권을 두지 않는다.
+
+const AMBER := Color(1, 0.72, 0.12)
+const RED := Color(1, 0.25, 0.2)
+
+var run: RunController
+var player: Player
+var site: ArcadeSite
+
+var timer_label: Label
+var prompt_label: Label
+var bag_label: Label
+var message_label: Label
+var subtitle_label: Label
+var _timer_box: PanelContainer
+var _timer_style: StyleBoxFlat
+var _icon: WarningIcon
+var _prompt_box: PanelContainer
+var _bar: ProgressBar
+var _marker: Label
+var _bag_panel: PanelContainer
+var _bag_list: Label
+var _center: Label
+var _cross: Label
+var _message_until := 0
+var _subtitle_until := 0
+
+
+class WarningIcon extends Control:
+	var color := Color.WHITE
+	func _draw() -> void:
+		draw_colored_polygon([Vector2(22, 4), Vector2(42, 40), Vector2(2, 40)], color)
+		draw_line(Vector2(22, 15), Vector2(22, 28), Color.BLACK, 4)
+		draw_circle(Vector2(22, 34), 2.5, Color.BLACK)
+
+
+func _init() -> void:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	_timer_box = _box(root)
+	_timer_style = _timer_box.get_theme_stylebox("panel")
+	_timer_style.border_width_bottom = 5
+	_timer_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_timer_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_timer_box.offset_top = 20
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	_timer_box.add_child(row)
+	_icon = WarningIcon.new()
+	_icon.custom_minimum_size = Vector2(44, 44)
+	_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_icon)
+	timer_label = _label(row, 56)
+	timer_label.custom_minimum_size.x = 170
+	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	bag_label = _label(_anchored(_box(root), Control.PRESET_BOTTOM_LEFT, Vector2(24, -24)), 32)
+	_marker = _label(root, 30)
+	_marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cross = _label(root, 26)
+	_cross.text = "·"
+	_cross.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+
+	_prompt_box = _box(root)
+	var col := VBoxContainer.new()
+	_prompt_box.add_child(col)
+	prompt_label = _label(col, 28)
+	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bar = ProgressBar.new()
+	_bar.max_value = 1.0
+	_bar.step = 0.0
+	_bar.show_percentage = false
+	_bar.custom_minimum_size = Vector2(260, 12)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = AMBER
+	_bar.add_theme_stylebox_override("fill", fill)
+	col.add_child(_bar)
+
+	message_label = _label(_anchored(_box(root), Control.PRESET_CENTER_BOTTOM, Vector2(0, -150)), 28)
+	subtitle_label = _label(_anchored(_box(root), Control.PRESET_CENTER_BOTTOM, Vector2(0, -80)), 26)
+	_bag_panel = _anchored(_box(root), Control.PRESET_CENTER_LEFT, Vector2(24, 0))
+	_bag_list = _label(_bag_panel, 26)
+	_center = _label(_anchored(_box(root), Control.PRESET_CENTER, Vector2(0, 190)), 30)
+	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bag_panel.visible = false
+
+
+func bind(p_run: RunController, p_player: Player, p_site: ArcadeSite) -> void:
+	run = p_run
+	player = p_player
+	site = p_site
+	_message_until = 0
+	_subtitle_until = 0
+	_bag_panel.visible = false
+
+
+func _box(parent: Node) -> PanelContainer:
+	var box := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.03, 0.04, 0.8)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 6
+	style.content_margin_bottom = 8
+	box.add_theme_stylebox_override("panel", style)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(box)
+	return box
+
+
+func _anchored(box: PanelContainer, preset: Control.LayoutPreset, offset: Vector2) -> PanelContainer:
+	box.set_anchors_and_offsets_preset(preset)
+	box.offset_left += offset.x
+	box.offset_right += offset.x
+	box.offset_top += offset.y
+	box.offset_bottom += offset.y
+	match preset:
+		Control.PRESET_BOTTOM_LEFT:
+			box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		Control.PRESET_CENTER_BOTTOM:
+			box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		Control.PRESET_CENTER:
+			box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			box.grow_vertical = Control.GROW_DIRECTION_BOTH
+		Control.PRESET_CENTER_LEFT:
+			box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	return box
+
+
+func _label(parent: Node, font_size: int) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	label.add_theme_constant_override("outline_size", 6)
+	parent.add_child(label)
+	return label
+
+
+func show_message(text: String) -> void:
+	message_label.text = text
+	_message_until = Time.get_ticks_msec() + 2200
+
+
+func show_subtitle(text: String) -> void:
+	subtitle_label.text = text
+	_subtitle_until = Time.get_ticks_msec() + 3500
+
+
+func toggle_bag() -> void:
+	_bag_panel.visible = not _bag_panel.visible
+
+
+func _process(_delta: float) -> void:
+	if not visible or run == null or not is_instance_valid(player):
+		return
+	var now := Time.get_ticks_msec()
+	message_label.get_parent().visible = now < _message_until
+	subtitle_label.get_parent().visible = now < _subtitle_until
+
+	var s := run.display_seconds()
+	timer_label.text = "%02d:%02d" % [s / 60, s % 60]
+	var color := RED if run.stage >= 3 else (AMBER if run.stage >= 1 else Color.WHITE)
+	timer_label.modulate = color
+	_timer_style.border_color = color
+	_icon.visible = run.stage >= 1
+	if _icon.color != color:
+		_icon.color = color
+		_icon.queue_redraw()
+
+	var metres := roundi(site.van_distance(player.global_position))
+	bag_label.text = GameText.t("bag") % [run.bag_used(), run.config.bag_slots] + "     " + GameText.t("van") % metres
+	if run.hands_item():
+		bag_label.text += "\n" + GameText.t("hands") % run.items[run.hands_item()].def.display_name()
+	_update_marker(metres)
+	_update_prompt()
+	_update_bag()
+
+	var ready := run.phase == RunController.Phase.READY
+	_center.get_parent().visible = ready
+	if ready:
+		_center.text = GameText.t("ready") % GameText.key("interact") + "\n\n" + GameText.t("controls") % ["run", "crouch", "interact", "drop", "flashlight", "bag", "leave", "pause"].map(GameText.key)
+
+
+func _update_marker(metres: int) -> void:
+	var cam := player.camera
+	var view := cam.get_viewport().get_visible_rect().size
+	_marker.text = "%d m\n◇" % metres
+	_marker.modulate = Color(1, 0.4, 0.3) if run.stage >= 3 else Color(1, 1, 1, 0.75)
+	_marker.add_theme_font_size_override("font_size", 38 if run.stage >= 3 else 26)
+	_marker.reset_size()
+	var pos := cam.unproject_position(ArcadeSite.VAN_MARK)
+	if cam.is_position_behind(ArcadeSite.VAN_MARK):
+		# 등 뒤에 있으면 가까운 쪽 화면 가장자리에 붙인다.
+		var side := (cam.global_transform.affine_inverse() * ArcadeSite.VAN_MARK).x
+		pos = Vector2(view.x if side > 0 else 0.0, view.y / 2)
+	_marker.position = (pos - Vector2(_marker.size.x / 2, _marker.size.y)).clamp(Vector2(20, 130), view - _marker.size - Vector2(20, 160))
+	_marker.visible = metres > 0
+
+
+static func _num(value: float) -> String:
+	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
+
+
+func _update_prompt() -> void:
+	var text := ""
+	var e := "[%s]  " % GameText.key("interact")
+	var t := player.target
+	_prompt_box.visible = not t.is_empty() and run.phase == RunController.Phase.RUNNING
+	if not _prompt_box.visible:
+		return
+	match t.kind:
+		"item":
+			var def: ItemDef = run.items[t.id].def
+			text = e + GameText.t("carry" if def.two_handed else "pick") % def.display_name()
+		"open":
+			text = e + GameText.t("open_safe" if t.id == "safe" else "open_drawer") + "  " + GameText.t("sec") % _num(run.hold_seconds("open", t.id))
+		"van":
+			text = "%s%s  %s     [%s]  %s  %s" % [e, GameText.t("load"), GameText.t("sec") % _num(run.config.load_seconds),
+				GameText.key("leave"), GameText.t("leave"), GameText.t("sec") % _num(run.config.leave_seconds)]
+	_bar.visible = not run.hold.is_empty()
+	if run.hold:
+		_bar.value = run.hold_progress()
+		text = e if run.hold.kind != "leave" else "[%s]  " % GameText.key("leave")
+		text += GameText.t({open = "open_safe" if run.hold.target == "safe" else "open_drawer", load = "load", leave = "leave"}[run.hold.kind])
+		text += "  " + GameText.t("sec") % ("%.1f" % ((run.hold.duration - run.hold.elapsed) / RunController.US))
+	prompt_label.text = text
+	_prompt_box.reset_size()
+	var view := player.camera.get_viewport().get_visible_rect().size
+	var pos := Vector2(view.x / 2, view.y * 0.62)
+	if t.node and not player.camera.is_position_behind(t.node.global_position):
+		pos = player.camera.unproject_position(t.node.global_position) + Vector2(0, 50)
+	_prompt_box.position = (pos - Vector2(_prompt_box.size.x / 2, 0)).clamp(Vector2(20, 140), view - _prompt_box.size - Vector2(20, 250))
+
+
+func _update_bag() -> void:
+	if not _bag_panel.visible:
+		return
+	var lines := [GameText.t("bag_title")]
+	for id in run.carried_ids():
+		lines.append("· %s   %s" % [run.items[id].def.display_name(), GameText.won(run.items[id].value)])
+	if lines.size() == 1:
+		lines.append(GameText.t("bag_empty"))
+	_bag_list.text = "\n".join(lines)
