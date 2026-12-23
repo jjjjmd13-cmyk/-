@@ -48,7 +48,9 @@ extends Resource
 @export var lots_per_day: int = 4
 ## 통과 목표: 금고와 가벽을 뺀 값진 물건 goal_items개의 겉보기 시세 합 × goal_ratio
 @export var goal_items: int = 8
-@export var goal_ratio: float = 0.5
+@export var goal_ratio: float = 0.85
+## 첫 메인 현장은 연습 삼아 낮게 둔다.
+@export var first_goal_ratio: float = 0.5
 @export var repair_cost_ratio: float = 0.35
 @export var appraise_fee_ratio: float = 0.03
 @export var listing_fee_ratio: float = 0.1

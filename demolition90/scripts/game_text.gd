@@ -64,7 +64,7 @@ const TEXT := {
 	sens = ["마우스 감도", "Mouse sensitivity"], fov = ["시야각", "Field of view"],
 	vol_sfx = ["효과음", "Effects"], vol_alert = ["경고음", "Alerts"], vol_music = ["배경음", "Music"],
 	keys = ["키 바꾸기", "Key bindings"], keys_reset = ["기본 키로 되돌리기", "Reset keys"], press_key = ["새 키를 누르세요…", "Press a new key…"],
-	benchmark = ["성능 측정 (약 1분)", "Measure performance (about 1 min)"],
+	benchmark = ["성능 측정 (약 3분)", "Measure performance (about 3 min)"],
 	bench_done = ["측정 완료. 결과 파일: %s\n%s", "Done. Results: %s\n%s"],
 	k_forward = ["앞으로", "Forward"], k_back = ["뒤로", "Back"], k_left = ["왼쪽", "Left"], k_right = ["오른쪽", "Right"],
 	k_run = ["달리기", "Run"], k_crouch = ["웅크리기", "Crouch"], k_interact = ["상호작용", "Interact"], k_drop = ["내려놓기", "Drop"],

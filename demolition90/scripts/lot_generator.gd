@@ -36,13 +36,17 @@ static func make_retry(old: Dictionary, seed_value: int, got: int, config: RunCo
 	lot.start_price = 0
 	lot.retry = old.retry + 1
 	lot.spent = old.spent + got
-	lot.floor = (old.goal - got) * 2
+	lot.floor = int((old.goal - got) / _goal_ratio(lot, config) * 1.15)
 	lot.goal = clampi(old.goal - got, 10_000, maxi(10_000, _reach_goal(lot, config)))
 	return lot
 
 
 static func _look(it: Dictionary) -> int:
 	return roundi(it.value * it.condition)
+
+
+static func _goal_ratio(lot: Dictionary, config: RunConfig) -> float:
+	return config.first_goal_ratio if lot.site == Catalog.stages()[0].key else config.goal_ratio
 
 
 static func _reach_goal(lot: Dictionary, config: RunConfig) -> int:
@@ -57,7 +61,7 @@ static func _reach_goal(lot: Dictionary, config: RunConfig) -> int:
 			units += need
 			count += 1
 			total += _look(it)
-	return maxi(10_000, int(total * config.goal_ratio / 10_000) * 10_000)
+	return maxi(10_000, int(total * _goal_ratio(lot, config) / 10_000) * 10_000)
 
 
 static func _set_range(lot: Dictionary, rng: RandomNumberGenerator) -> void:
