@@ -1,10 +1,30 @@
 [
  {
+  "key": "arcade",
+  "name_ko": "은하오락실",
+  "name_en": "Galaxy Arcade",
+  "tier": 1,
+  "start_price": 700000,
+  "template": "arcade",
+  "depth": 12,
+  "wall": "",
+  "floor": "",
+  "props": [],
+  "pools": [
+   "arcade"
+  ],
+  "history_ko": "1988년 개업. 전국 대회가 열렸던 동네 오락실.",
+  "history_en": "Opened 1988. It once hosted the national tournament.",
+  "clue_ko": "대회 스티커, 간판, 금고",
+  "clue_en": "Tournament sticker, neon sign, safe",
+  "range_hidden": false
+ },
+ {
   "key": "country_house",
   "name_ko": "시골집",
   "name_en": "Country house",
   "tier": 1,
-  "start_price": 200000,
+  "start_price": 800000,
   "template": "house",
   "depth": 11,
   "wall": "c9b48f",
@@ -29,7 +49,7 @@
   "name_ko": "편의점",
   "name_en": "Convenience store",
   "tier": 1,
-  "start_price": 250000,
+  "start_price": 900000,
   "template": "hall",
   "depth": 11,
   "wall": "dfe3e0",
@@ -55,7 +75,7 @@
   "name_ko": "세탁소",
   "name_en": "Laundry",
   "tier": 1,
-  "start_price": 300000,
+  "start_price": 1000000,
   "template": "hall",
   "depth": 12,
   "wall": "b8ccd1",
@@ -80,7 +100,7 @@
   "name_ko": "작은 식당",
   "name_en": "Small diner",
   "tier": 1,
-  "start_price": 350000,
+  "start_price": 1100000,
   "template": "hall",
   "depth": 11,
   "wall": "d6b98c",
@@ -105,7 +125,7 @@
   "name_ko": "폐업한 PC방",
   "name_en": "Closed PC café",
   "tier": 1,
-  "start_price": 500000,
+  "start_price": 1300000,
   "template": "hall",
   "depth": 13,
   "wall": "3d4359",
@@ -126,31 +146,11 @@
   "range_hidden": false
  },
  {
-  "key": "arcade",
-  "name_ko": "은하오락실",
-  "name_en": "Galaxy Arcade",
-  "tier": 1,
-  "start_price": 700000,
-  "template": "arcade",
-  "depth": 12,
-  "wall": "",
-  "floor": "",
-  "props": [],
-  "pools": [
-   "arcade"
-  ],
-  "history_ko": "1988년 개업. 전국 대회가 열렸던 동네 오락실.",
-  "history_en": "Opened 1988. It once hosted the national tournament.",
-  "clue_ko": "대회 스티커, 간판, 금고",
-  "clue_en": "Tournament sticker, neon sign, safe",
-  "range_hidden": false
- },
- {
   "key": "motel",
   "name_ko": "모텔",
   "name_en": "Motel",
   "tier": 2,
-  "start_price": 1500000,
+  "start_price": 2000000,
   "template": "rooms",
   "depth": 14,
   "wall": "b58a7d",
@@ -398,5 +398,119 @@
   "clue_ko": "선장실, 1등실",
   "clue_en": "The captain's room, first-class cabins",
   "range_hidden": true
+ },
+ {
+  "key": "job_house",
+  "name_ko": "빈집 정리",
+  "name_en": "Empty house clear-out",
+  "tier": 1,
+  "start_price": 150000,
+  "template": "house",
+  "depth": 11,
+  "wall": "b9b09c",
+  "floor": "wood",
+  "props": [
+   "table",
+   "shelf",
+   "crate",
+   "chest"
+  ],
+  "pools": [
+   "home",
+   "store",
+   "food"
+  ],
+  "history_ko": "이웃이 부탁한 작은 집. 돈은 받지 않지만 남은 물건은 가져가도 된다.",
+  "history_en": "A neighbour's small house. No pay, but whatever is left is yours.",
+  "clue_ko": "특별한 단서 없음",
+  "clue_en": "Nothing in particular",
+  "range_hidden": true,
+  "job": true
+ },
+ {
+  "key": "job_storage",
+  "name_ko": "임대 창고 정리",
+  "name_en": "Storage unit clear-out",
+  "tier": 2,
+  "start_price": 700000,
+  "template": "hall",
+  "depth": 12,
+  "wall": "8f979c",
+  "floor": "dark",
+  "props": [
+   "rack",
+   "crate",
+   "shelf",
+   "table"
+  ],
+  "pools": [
+   "cloth",
+   "school",
+   "tech",
+   "home"
+  ],
+  "history_ko": "임대료가 밀린 창고. 주인은 비우기만 하면 된다고 한다.",
+  "history_en": "The rent is overdue. The owner just wants it emptied.",
+  "clue_ko": "특별한 단서 없음",
+  "clue_en": "Nothing in particular",
+  "range_hidden": true,
+  "job": true
+ },
+ {
+  "key": "job_office",
+  "name_ko": "사무실 정리",
+  "name_en": "Office clear-out",
+  "tier": 3,
+  "start_price": 5000000,
+  "template": "rooms",
+  "depth": 14,
+  "wall": "c4c8c2",
+  "floor": "carpet",
+  "props": [
+   "desk",
+   "shelf",
+   "case",
+   "sofa"
+  ],
+  "pools": [
+   "medical",
+   "luxury",
+   "school"
+  ],
+  "history_ko": "이전하는 회사가 두고 간 층. 오늘 안에 비워야 한다.",
+  "history_en": "A floor left behind by a moving company. It must be empty today.",
+  "clue_ko": "특별한 단서 없음",
+  "clue_en": "Nothing in particular",
+  "range_hidden": true,
+  "job": true
+ },
+ {
+  "key": "job_villa",
+  "name_ko": "별장 정리",
+  "name_en": "Villa clear-out",
+  "tier": 4,
+  "start_price": 25000000,
+  "template": "house",
+  "depth": 15,
+  "wall": "8a7460",
+  "floor": "marble",
+  "props": [
+   "sofa",
+   "case",
+   "bookshelf",
+   "table",
+   "chest"
+  ],
+  "pools": [
+   "hotel",
+   "luxury",
+   "library"
+  ],
+  "history_ko": "급하게 팔린 별장. 새 주인은 옛 물건에 관심이 없다.",
+  "history_en": "Sold in a hurry. The new owner wants none of the old things.",
+  "clue_ko": "특별한 단서 없음",
+  "clue_en": "Nothing in particular",
+  "range_hidden": true,
+  "job": true
  }
 ]

@@ -43,3 +43,12 @@ static func upgrades() -> Dictionary:
 ## 언어에 맞는 필드. 예: text(site, "history")
 static func text(row: Dictionary, field: String) -> String:
 	return row[field + ("_en" if GameText.locale == "en" else "_ko")]
+
+
+## 메인 현장 16곳의 순서. data/sites.json에 적힌 순서 그대로다.
+static func stages() -> Array:
+	return sites().values().filter(func(s): return not s.has("job"))
+
+
+static func jobs() -> Array:
+	return sites().values().filter(func(s): return s.has("job"))

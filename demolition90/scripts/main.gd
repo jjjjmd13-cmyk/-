@@ -36,9 +36,7 @@ func _ready() -> void:
 	office.survey_requested.connect(start_survey)
 	office.depart_requested.connect(start_career_run)
 	office.title_requested.connect(show_title)
-	office.ending_requested.connect(func():
-		office.hide()
-		menus.open("ending", profile))
+	office.ending_requested.connect(show_ending)
 	show_title()
 
 
@@ -102,6 +100,13 @@ func enter_office(tab := "lots", note := "") -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+func show_ending() -> void:
+	profile.finish_story()  # 이미 결말을 봤다면 아무 일도 하지 않는다.
+	_clear_run()
+	office.hide()
+	menus.open("ending", profile)
+
+
 func _on_menu(action: String) -> void:
 	if action.begins_with("slot"):
 		open_slot(int(action.right(1)))
@@ -132,6 +137,8 @@ func _on_menu(action: String) -> void:
 			enter_office()
 		"to_office", "ending_go":
 			enter_office("storage" if action == "to_office" else "lots")
+		"to_ending":
+			show_ending()
 		"benchmark":
 			start_benchmark()
 		"quit":
@@ -163,6 +170,7 @@ func start_career_run() -> void:
 	_build(a.lot, profile.run_config(), a.price, a.run_id)
 	mode = Mode.CAREER
 	_enter_site()
+	hud.goal = a.lot.get("goal", 0)
 
 
 func _build(lot: Dictionary, cfg: RunConfig, bid: int, run_id := "", repro := false) -> void:
@@ -351,7 +359,7 @@ func _show_result() -> void:
 		return
 	_collapse_left = -1.0
 	sounds.stop_all()
-	menus.open("result", {run = run, career = mode == Mode.CAREER, low = _haul.low, high = _haul.high})
+	menus.open("result", {run = run, career = mode == Mode.CAREER, profile = profile, low = _haul.low, high = _haul.high})
 	sounds.music("music_office")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

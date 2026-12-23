@@ -24,6 +24,7 @@ static func create(p_config: RunConfig, p_slot := -1) -> Profile:
 		items = {}, levels = {}, lots = [], active = {}, ledger = [], settled = {},
 		codex = {}, uniques = [], total_sales = 0, runs = 0, best_profit = 0,
 		ending = false, tutorial = false, last_report = [],
+		stage = 0, cleared = [], main_lot = {}, last_run = {}, grand = false,
 	}
 	for key in Catalog.upgrades():
 		p.d.levels[key] = 0
@@ -101,6 +102,12 @@ static func load_slot(p_config: RunConfig, p_slot: int) -> Profile:
 		p.d[key] = data[key]
 	p.slot = p_slot
 	p.load_note = note
+	if not data.has("stage"):
+		# 1.0.0-rc1 저장본. 돈·물건·장비는 그대로 두고 메인 현장만 처음부터 시작한다.
+		if p.d.ending:
+			p.d.stage = Catalog.stages().size()
+			p.d.grand = true
+		p.new_day_lots()
 	return p
 
 
@@ -129,12 +136,10 @@ func _next_id(prefix: String) -> String:
 
 # --- 매물 -------------------------------------------------------------------
 
-func tier() -> int:
-	var t := 1
-	for i in config.tier_sales.size():
-		if d.total_sales >= config.tier_sales[i]:
-			t = i + 1
-	return t
+## 지금 도전할 메인 현장. 모두 통과했으면 빈 사전.
+func stage_site() -> Dictionary:
+	var all := Catalog.stages()
+	return all[d.stage] if d.stage < all.size() else {}
 
 
 ## 결말 뒤 무한 모드에서는 날이 갈수록 매물이 비싸지고 값진 물건이 나온다.
@@ -142,30 +147,33 @@ func market_scale() -> float:
 	return 1.0 if not d.ending else 1.0 + 0.05 * (d.day - d.get("ending_day", d.day))
 
 
+## 결말 전에는 메인 현장 하나, 결말 뒤에는 열여섯 곳에서 뽑은 매물.
 func new_day_lots() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d/%d" % [d.seed, d.day])
-	var open := []
-	for site in Catalog.sites().values():
-		if site.tier <= tier():
-			open.append(site)
+	d.lots = []
+	if not d.ending:
+		var site := stage_site()
+		if site.is_empty():
+			return
+		# 경매에서 져도 같은 건물이 남아 있어 답사한 내용이 그대로 쓸모 있다.
+		if d.main_lot.get("site") != site.key:
+			d.main_lot = LotGenerator.make_stage(site.key, rng.randi_range(1, 1 << 30), config, d.uniques)
+		d.lots.append(d.main_lot)
+		return
+	var open := Catalog.stages()
 	var picked := []
-	if d.day == 1:
-		picked.append(Catalog.sites().arcade)
-	else:
-		# 낼 수 있는 매물을 최소 하나는 넣는다.
-		var cheap := open.filter(func(s): return s.start_price * market_scale() <= d.cash)
-		if cheap:
-			cheap.sort_custom(func(a, b): return a.start_price > b.start_price)
-			picked.append(cheap[rng.randi_range(0, mini(3, cheap.size()) - 1)])
+	# 낼 수 있는 매물을 최소 하나는 넣는다.
+	var cheap := open.filter(func(s): return s.start_price * market_scale() <= d.cash)
+	if cheap:
+		cheap.sort_custom(func(a, b): return a.start_price > b.start_price)
+		picked.append(cheap[rng.randi_range(0, mini(3, cheap.size()) - 1)])
 	while picked.size() < mini(config.lots_per_day, open.size()):
-		# 최근에 열린 단계가 더 자주 나온다.
 		var site: Dictionary = open[rng.randi_range(0, open.size() - 1)]
-		if site not in picked and (site.tier >= tier() - 1 or rng.randf() < 0.35):
+		if site not in picked:
 			picked.append(site)
 	picked.sort_custom(func(a, b): return a.start_price < b.start_price)
 	var taken: Array = d.uniques.duplicate()
-	d.lots = []
 	for site in picked:
 		var lot := LotGenerator.make_lot(site.key, rng.randi_range(1, 1 << 30), market_scale(), false, taken)
 		if lot.unique:
@@ -173,29 +181,35 @@ func new_day_lots() -> void:
 		d.lots.append(lot)
 
 
-func min_start_price() -> int:
-	var low := 1 << 60
-	for site in Catalog.sites().values():
-		low = mini(low, int(site.start_price * market_scale()))
-	return low
+## 언제든 받을 수 있는 작은 의뢰. 입찰금이 없고 벌이도 작다.
+func jobs() -> Array:
+	var limit: int = 4 if stage_site().is_empty() else stage_site().tier
+	var open := Catalog.jobs().filter(func(s): return s.tier <= limit)
+	return open.slice(-2)
 
 
-## 팔 물건도 없고 가장 싼 매물도 못 살 때 무료 정리 의뢰를 연다.
-func free_job_open() -> bool:
-	return d.active.is_empty() and d.cash < min_start_price() and d.items.is_empty()
-
-
-func take_free_job() -> bool:
-	if not free_job_open():
+func take_job(key: String) -> bool:
+	if d.active or storage_full() or not jobs().any(func(s): return s.key == key):
 		return false
-	var lot := LotGenerator.make_lot("country_house", hash("free/%d/%d" % [d.seed, d.next_id]) & 0x3fffffff, 1.0, true)
+	var lot := LotGenerator.make_lot(key, 1 + (hash("job/%d/%d" % [d.seed, d.next_id]) & 0x3fffffff), 1.0, true)
+	lot.kind = "job"
 	d.active = {lot = lot, price = 0, state = "won", cargo = [], run_id = _next_id("RUN")}
 	save()
 	return true
 
 
+## 통과하지 못한 메인 현장에 무료로 다시 들어간다.
+func take_retry() -> bool:
+	if d.active or storage_full() or d.lots.is_empty() or d.lots[0].get("retry", 0) == 0:
+		return false
+	d.active = {lot = d.lots[0], price = 0, state = "won", cargo = [], run_id = _next_id("RUN")}
+	d.lots = []
+	save()
+	return true
+
+
 func win_lot(lot: Dictionary, price: int) -> bool:
-	if d.active or lot not in d.lots or not _transact("BID-%s-%d" % [lot.id, d.day], "bid", -price, lot.site):
+	if d.active or lot not in d.lots or lot.get("retry", 0) > 0 or not _transact("BID-%s-%d" % [lot.id, d.day], "bid", -price, lot.site):
 		return false
 	d.lots.erase(lot)
 	d.active = {lot = lot, price = price, state = "won", cargo = [], run_id = _next_id("RUN")}
@@ -241,10 +255,29 @@ func settle(instances: Array) -> Array:
 			d.uniques.append(inst.key)
 	d.runs += 1
 	d.last_price = d.active.price
+	_judge_stage(instances)
 	d.active = {}
 	_advance_day(true)
 	save()
 	return ids
+
+
+## 메인 현장의 통과 여부. 감정 전 겉보기 시세로 판정하므로 위작 여부를 미리 알려 주지 않는다.
+func _judge_stage(instances: Array) -> void:
+	var lot: Dictionary = d.active.lot
+	var got := 0
+	for inst in instances:
+		got += roundi(inst.value * inst.condition)
+	d.last_run = {kind = lot.get("kind", ""), site = lot.site, goal = lot.get("goal", 0), got = got, passed = false}
+	if d.last_run.kind != "main":
+		return
+	if got >= lot.goal:
+		d.last_run.passed = true
+		d.cleared.append({site = lot.site, day = d.day, haul = lot.spent + got, tries = lot.retry + 1})
+		d.stage += 1
+		d.main_lot = {}
+	else:
+		d.main_lot = LotGenerator.make_retry(lot, 1 + (hash("retry/" + d.active.run_id) & 0x3fffffff), got, config, d.uniques)
 
 
 func skip_day() -> void:
@@ -455,17 +488,8 @@ func run_config() -> RunConfig:
 	return c
 
 
-func ending_progress() -> Dictionary:
-	var grand := 0
-	for id in exhibit_ids():
-		if Catalog.item(d.items[id].key).rarity >= 4:
-			grand += 1
-	return {exhibits = grand, need = config.ending_exhibits, house = level("business") >= 2}
-
-
 func can_end() -> bool:
-	var p := ending_progress()
-	return not d.ending and p.house and p.exhibits >= p.need
+	return not d.ending and stage_site().is_empty()
 
 
 func finish_story() -> bool:
@@ -473,5 +497,30 @@ func finish_story() -> bool:
 		return false
 	d.ending = true
 	d.ending_day = d.day
+	d.grand = grand_ready()
+	new_day_lots()
+	save()
+	return true
+
+
+## 선택 목표: 자체 경매장과 전설·유일 진품 전시. 이루면 결말에 특별 전시가 더해진다.
+func grand_progress() -> Dictionary:
+	var count := 0
+	for id in exhibit_ids():
+		if Catalog.item(d.items[id].key).rarity >= 4:
+			count += 1
+	return {exhibits = count, need = config.ending_exhibits, house = level("business") >= 2}
+
+
+func grand_ready() -> bool:
+	var p := grand_progress()
+	return p.house and p.exhibits >= p.need
+
+
+## 결말 뒤에 조건을 채운 경우
+func open_grand() -> bool:
+	if d.grand or not d.ending or not grand_ready():
+		return false
+	d.grand = true
 	save()
 	return true

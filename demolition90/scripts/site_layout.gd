@@ -31,9 +31,17 @@ var has_windows := true
 var _rng := RandomNumberGenerator.new()
 
 
+## 이미 길 찾기를 마친 배치의 시도 번호. 같은 배치를 다시 만들 때 검사를 건너뛴다.
+static var _known := {}
+
+
 static func build(site_key: String, seed_value: int) -> SiteLayout:
+	var id := "%s/%d" % [site_key, seed_value]
+	if _known.has(id):
+		return _attempt(site_key, seed_value + _known[id] * 7_000_003)
 	var layout: SiteLayout
 	for attempt in 12:
+		_known[id] = attempt
 		layout = _attempt(site_key, seed_value + attempt * 7_000_003)
 		if site_key == "arcade" or layout.unreachable().is_empty():
 			break

@@ -46,8 +46,9 @@ extends Resource
 
 @export_group("사업")
 @export var lots_per_day: int = 4
-## 누적 판매액이 이 값을 넘으면 2·3·4단계 현장이 열린다.
-@export var tier_sales: Array[int] = [0, 8_000_000, 60_000_000, 600_000_000]
+## 통과 목표: 금고와 가벽을 뺀 값진 물건 goal_items개의 겉보기 시세 합 × goal_ratio
+@export var goal_items: int = 8
+@export var goal_ratio: float = 0.5
 @export var repair_cost_ratio: float = 0.35
 @export var appraise_fee_ratio: float = 0.03
 @export var listing_fee_ratio: float = 0.1

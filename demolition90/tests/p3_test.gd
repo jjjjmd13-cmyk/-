@@ -71,7 +71,7 @@ func career() -> void:
 	main.open_slot(SLOT)
 	await frames(3)
 	var p := main.profile
-	check(main.office.visible and p.d.lots.size() >= 3, "새 사업 시작, 매물 %d개" % p.d.lots.size())
+	check(main.office.visible and p.d.lots.size() == 1, "새 사업 시작, 메인 현장 %s" % p.d.lots[0].site)
 	var cash := p.cash()
 	main.office.survey_requested.emit(p.d.lots[0])
 	await frames(5)
@@ -106,6 +106,7 @@ func career() -> void:
 	press("leave", false)
 	await frames(3)
 	check(main.menus.current == "result" and p.storage_ids().size() == 1 and p.d.active.is_empty() and p.d.runs == 1, "귀환 후 1개 입고, 결과 화면")
+	check(p.d.last_run.kind == "main" and p.d.last_run.got > 0, "통과 판정 기록 (%s)" % [p.d.last_run])
 	main._on_menu("to_office")
 	await frames(3)
 	var item: String = p.storage_ids()[0]
@@ -116,6 +117,8 @@ func career() -> void:
 
 
 func interrupted() -> void:
+	main.profile.d.main_lot = {}
+	main.profile.new_day_lots()
 	await win_first()
 	main.start_career_run()
 	main.start_clock()
@@ -241,8 +244,25 @@ func ending() -> void:
 	for id in p.settle(list):
 		p.appraise(id)
 		p.exhibit(id)
-	p.finish_story()
-	main.office.ending_requested.emit()
+	# 마지막 크루즈를 실제 화면으로 통과한다.
+	p.d.stage = 15
+	p.d.main_lot = {}
+	p.new_day_lots()
+	await win_first()
+	main.start_career_run()
+	main.start_clock()
+	await frames(2)
+	check(main.run.items.size() > 0 and "목표" in main.hud.bag_label.text, "HUD에 통과 목표 표시")
+	for id in main.run.items:
+		if main.run.items[id].container == "":
+			main.run._move(id, RunController.Loc.CARGO)
+	await frames(3)
+	check("목표 달성" in main.hud.bag_label.text, "HUD 목표 달성 표시")
+	main.run.abandon()
+	await frames(4)
+	check(main.menus.current == "result" and p.can_end(), "크루즈 통과")
+	main._on_menu("to_ending")
+	check(p.d.ending and p.d.grand, "결말 확정")
 	check(main.menus.current == "ending" and main.menus.visible, "결말 화면")
 	main._on_menu("ending_go")
 	await frames(3)

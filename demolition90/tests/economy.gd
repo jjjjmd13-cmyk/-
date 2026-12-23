@@ -17,35 +17,31 @@ func play(cfg: RunConfig, skill: float) -> String:
 	p.d.seed = randi()
 	p.d.lots.clear()
 	p.skip_day()
-	var free := 0
 	var lost := 0
-	var tier_at := {1: 0}
-	for n in 400:
-		if not p.d.active and p.free_job_open():
-			p.take_free_job()
-			free += 1
+	var jobs := 0
+	var retries := 0
+	var at := []
+	for n in 600:
+		if not p.d.active and p.d.lots and p.d.lots[0].retry > 0:
+			p.take_retry()
+			retries += 1
+		if not p.d.active and p.d.lots:
+			var lot: Dictionary = p.d.lots[0]
+			# 시작가의 1.4배는 있어야 도전하고, 2.7배까지 따라간다.
+			if p.cash() >= lot.start_price * 1.4:
+				var a := Auction.new(lot, cfg, randi())
+				while a.outcome == "":
+					if a.leader != "player" and a.next_price() <= lot.start_price * 2.7:
+						a.bid(p.cash())
+					a.tick(0.25)
+				if a.outcome == "won":
+					p.win_lot(lot, a.price)
+				else:
+					p.lose_lot(lot)
+					lost += 1
 		if not p.d.active:
-			var best := {}
-			var best_v := 0.0
-			for lot in p.d.lots:
-				var guess: float = (lot.range_low + lot.range_high) * 0.4 * skill
-				if lot.start_price <= p.cash() * 0.7 and guess - lot.start_price > best_v:
-					best_v = guess - lot.start_price
-					best = lot
-			if best.is_empty():
-				p.skip_day()
-				continue
-			var a := Auction.new(best, cfg, randi())
-			var cap: float = min((best.range_low + best.range_high) * 0.4 * skill, p.cash() * 0.8)
-			while a.outcome == "":
-				if a.leader != "player" and a.next_price() <= cap:
-					a.bid(p.cash())
-				a.tick(0.25)
-			if a.outcome != "won":
-				p.lose_lot(best)
-				lost += 1
-				continue
-			p.win_lot(best, a.price)
+			p.take_job(p.jobs()[-1].key)
+			jobs += 1
 		var c := p.run_config()
 		var time := 90.0 * skill
 		var list := LotGenerator.contents(p.d.active.lot)
@@ -77,8 +73,8 @@ func play(cfg: RunConfig, skill: float) -> String:
 			var next := p.next_level(key)
 			if next and next.price < p.cash() * 0.35:
 				p.buy_upgrade(key)
-		if not tier_at.has(p.tier()):
-			tier_at[p.tier()] = p.d.runs
+		if at.size() < p.d.stage:
+			at.append("%d:%s" % [p.d.runs, GameText.short(p.cash())])
 		if p.can_end():
-			return "결말 %d회 반출 (패찰 %d, 무료 의뢰 %d, 단계 해금 %s, 누적 %s)" % [p.d.runs, lost, free, tier_at, GameText.short(p.d.total_sales)]
-	return "미완 %d회 (현금 %s, 누적 %s, 패찰 %d, 무료 %d, 해금 %s, 전시 %d)" % [p.d.runs, GameText.short(p.cash()), GameText.short(p.d.total_sales), lost, free, tier_at, p.exhibit_ids().size()]
+			return "결말 %d회 반출 (패찰 %d, 의뢰 %d, 재도전 %d, 누적 %s, 특별 전시 %s)\n      통과 시점 %s" % [p.d.runs, lost, jobs, retries, GameText.short(p.d.total_sales), p.grand_ready(), at]
+	return "미완 %d회 (단계 %d, 현금 %s, 의뢰 %d, 재도전 %d) %s" % [p.d.runs, p.d.stage, GameText.short(p.cash()), jobs, retries, at]

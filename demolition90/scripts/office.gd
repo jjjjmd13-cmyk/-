@@ -109,18 +109,31 @@ func _tab_lots() -> void:
 	var full := profile.storage_full()
 	if full:
 		UiKit.label(_body, GameText.t("storage_over"), 24, UiKit.BAD)
-	if profile.free_job_open():
+	if d.ending:
+		UiKit.label(_body, GameText.t("endless") % profile.market_scale(), 20, UiKit.AMBER)
+	else:
+		_draw_stages()
+	if profile.can_end():
 		var c := UiKit.card(_body, UiKit.GOOD)
-		UiKit.label(c, GameText.t("free_note"))
-		UiKit.button(UiKit.row(c), GameText.t("free_job"), func(): _act(profile.take_free_job(), "gavel"))
+		UiKit.label(c, GameText.t("res_last"), 32, UiKit.GOOD)
+		UiKit.button(UiKit.row(c), GameText.t("to_ending"), func(): ending_requested.emit())
 	for lot in d.lots:
 		var site: Dictionary = Catalog.sites()[lot.site]
 		var c := UiKit.card(_body, UiKit.RARITY[site.tier])
 		var top := UiKit.row(c, 24)
 		UiKit.label(top, Catalog.text(site, "name"), 32)
-		UiKit.label(top, GameText.t("tier") % site.tier, 20, UiKit.DIM).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if lot.get("kind") == "main":
+			UiKit.label(top, GameText.t("stage_no") % [d.stage + 1, Catalog.stages().size()], 20, UiKit.DIM).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		UiKit.label(c, Catalog.text(site, "history"), 22, Color("d6d0c0"))
 		UiKit.label(c, GameText.t("lot_look") % Catalog.text(site, "clue"), 20, UiKit.DIM)
+		if lot.get("goal", 0) > 0:
+			UiKit.label(c, GameText.t("pass_goal") % GameText.short(lot.goal), 24, UiKit.GOOD)
+		if lot.get("retry", 0) > 0:
+			UiKit.label(c, GameText.t("retry_note"), 21, UiKit.AMBER)
+			var again := UiKit.row(c, 24)
+			UiKit.button(again, GameText.t("retry_go"), func(): _act(profile.take_retry(), "gavel"), not full)
+			UiKit.button(again, GameText.t("survey"), func(): survey_requested.emit(lot))
+			continue
 		var info := UiKit.row(c, 24)
 		UiKit.label(info, GameText.t("lot_price") % GameText.short(lot.start_price), 24, UiKit.AMBER if lot.start_price <= d.cash else UiKit.BAD)
 		UiKit.label(info, GameText.t("lot_unknown") if site.range_hidden else GameText.t("lot_range") % [GameText.short(lot.range_low), GameText.short(lot.range_high)], 22)
@@ -128,17 +141,36 @@ func _tab_lots() -> void:
 		UiKit.button(info, GameText.t("go_bid"), func(): start_auction(lot), lot.start_price <= d.cash and not full)
 		if lot.start_price > d.cash:
 			UiKit.label(c, GameText.t("not_enough_cash"), 19, UiKit.BAD)
-	if d.lots.is_empty():
+	if d.lots.is_empty() and not profile.can_end():
 		UiKit.label(_body, GameText.t("no_lots"))
+	UiKit.label(_body, GameText.t("job_head"), 24, UiKit.DIM)
+	for site in profile.jobs():
+		var c := UiKit.card(_body)
+		var row := UiKit.row(c, 24)
+		UiKit.label(row, Catalog.text(site, "name"), 26)
+		UiKit.label(row, Catalog.text(site, "history"), 20, UiKit.DIM).size_flags_stretch_ratio = 3
+		UiKit.button(row, GameText.t("job_go"), func(): _act(profile.take_job(site.key), "gavel"), not full)
 	UiKit.button(UiKit.row(_body), GameText.t("skip_day"), func():
 		profile.skip_day()
 		note = ""
 		refresh(true))
-	var tier := profile.tier()
-	if d.ending:
-		UiKit.label(_body, GameText.t("endless") % profile.market_scale(), 20, UiKit.AMBER)
-	if tier < profile.config.tier_sales.size():
-		UiKit.label(_body, GameText.t("next_tier") % GameText.short(profile.config.tier_sales[tier]), 20, UiKit.DIM)
+
+
+## 메인 현장 16곳의 진행 상황
+func _draw_stages() -> void:
+	var grid := GridContainer.new()
+	grid.columns = 8
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	_body.add_child(grid)
+	var all := Catalog.stages()
+	for i in all.size():
+		var state := "done" if i < profile.d.stage else ("now" if i == profile.d.stage else "locked")
+		var color: Color = {done = UiKit.GOOD, now = UiKit.AMBER, locked = Color("4a4945")}[state]
+		var c := UiKit.card(grid, color)
+		UiKit.label(c, "%d. %s" % [i + 1, Catalog.text(all[i], "name")], 18, Color.WHITE if state != "locked" else UiKit.DIM)
+		UiKit.label(c, GameText.t("stage_" + state), 16, color if state != "locked" else UiKit.DIM)
 
 
 func _draw_won() -> void:
@@ -146,8 +178,10 @@ func _draw_won() -> void:
 	var site: Dictionary = Catalog.sites()[a.lot.site]
 	var cfg := profile.run_config()
 	var c := UiKit.card(_body, UiKit.GOOD)
-	UiKit.label(c, GameText.t("won_title") % Catalog.text(site, "name"), 40, UiKit.GOOD)
+	UiKit.label(c, GameText.t("won_title") % Catalog.text(site, "name") if a.price > 0 else Catalog.text(site, "name"), 40, UiKit.GOOD)
 	UiKit.label(c, GameText.t("won_info") % [GameText.short(a.price), GameText.won(profile.cash()), cfg.bag_slots, cfg.van_capacity], 26)
+	if a.lot.get("goal", 0) > 0:
+		UiKit.label(c, GameText.t("pass_goal") % GameText.short(a.lot.goal), 26, UiKit.GOOD)
 	UiKit.label(c, GameText.t("lot_look") % Catalog.text(site, "clue"), 22, UiKit.DIM)
 	var row := UiKit.row(c)
 	UiKit.button(row, GameText.t("depart"), func(): depart_requested.emit())
@@ -290,14 +324,14 @@ func _draw_item(id: String) -> void:
 
 func _tab_museum() -> void:
 	var p := profile
-	var g := p.ending_progress()
-	if p.d.ending:
-		UiKit.label(_body, GameText.t("ending_title"), 28, UiKit.AMBER)
+	var g := p.grand_progress()
+	if p.d.grand:
+		UiKit.label(_body, GameText.t("grand_done"), 28, UiKit.AMBER)
 	else:
 		UiKit.label(_body, GameText.t("goal") % [g.need, g.exhibits, g.need, "○" if g.house else "×"], 24, UiKit.AMBER)
-		if p.can_end():
-			UiKit.button(_body, GameText.t("open_museum"), func():
-				if p.finish_story():
+		if p.d.ending and p.grand_ready():
+			UiKit.button(_body, GameText.t("grand_open"), func():
+				if p.open_grand():
 					sound.emit("cash")
 					ending_requested.emit())
 	UiKit.label(_body, GameText.t("museum_income") % GameText.won(p.exhibit_income()), 22, UiKit.DIM)

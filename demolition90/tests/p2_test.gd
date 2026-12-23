@@ -1,8 +1,8 @@
 extends Node
 ## 저장·경제·경매·현장 배치 검수 (T08~T13, T17~T19). 저장 슬롯 9를 쓰고 끝나면 지운다.
-## 실행: godot --headless --fixed-fps 60 --path . res://tests/p2_test.tscn
+## 실행: godot --headless --fixed-fps 60 --path . res://tests/p2_test.tscn [-- rules | sites | scene]
 
-const SLOT := 9
+var SLOT := 9
 
 var cfg: RunConfig
 var fails := 0
@@ -11,7 +11,12 @@ var fails := 0
 func _ready() -> void:
 	cfg = RunConfig.load_default()
 	seed(90)
-	for test in [t08, t10, t11, t12, t13, t17, t18, t19, repair_and_fakes, layouts, cargo_and_damage, reach_in_scene]:
+	var rules := [t08, t10, t11, t12, stages, old_save, t13, t17, t19, repair_and_fakes, cargo_and_damage]
+	var sites := [t18, stage_goals, layouts]
+	var part := "".join(OS.get_cmdline_user_args())
+	if part:
+		SLOT = {"rules": 9, "sites": 6, "scene": 5}[part]
+	for test in ({"rules": rules, "sites": sites, "scene": [reach_in_scene]}.get(part, rules + sites + [reach_in_scene])):
 		print("\n== ", test.get_method())
 		wipe()
 		await test.call()
@@ -58,9 +63,7 @@ func ledger_ok(p: Profile, start: int) -> bool:
 func t08() -> void:
 	var p := fresh(800000)
 	var lot: Dictionary = p.d.lots[0]
-	for l in p.d.lots:
-		if l.site == "arcade":
-			lot = l
+	check(p.d.lots.size() == 1 and lot.site == "arcade" and lot.kind == "main" and lot.goal > 0, "첫 메인 현장은 은하오락실, 목표 %s" % GameText.short(lot.goal))
 	# 현금 초과
 	var a := Auction.new(lot, cfg, 1)
 	a.npcs = []
@@ -84,7 +87,7 @@ func t08() -> void:
 	a.tick(0.02)
 	check(a.outcome == "won" and a.price == lot.start_price, "3초 뒤 낙찰")
 	check(p.win_lot(lot, a.price) and not p.win_lot(lot, a.price) and p.cash() == 800000 - a.price, "대금은 정확히 한 번만 차감")
-	check(p.d.active.lot == lot and p.d.lots.size() == 3, "낙찰 매물이 준비 단계로 이동")
+	check(p.d.active.lot == lot and p.d.lots.is_empty(), "낙찰 매물이 준비 단계로 이동")
 
 
 func t10() -> void:
@@ -143,14 +146,87 @@ func t11() -> void:
 
 
 func t12() -> void:
-	var p := fresh(50000)
-	check(p.free_job_open() and p.take_free_job(), "돈과 물건이 없으면 무료 의뢰")
-	check(p.d.active.price == 0 and p.cash() == 50000 and p.run_config().run_seconds == 90.0, "비용 없음, 같은 90초")
-	var good := LotGenerator.contents(p.d.active.lot).filter(func(i): return i.container == "")
-	check(good.size() >= 3, "의뢰 현장에 바로 주울 물건 %d개" % good.size())
+	var p := fresh(0)
+	check(p.jobs().size() == 1 and p.take_job("job_house") and not p.take_job("job_house"), "돈이 없어도 작은 의뢰")
+	check(p.d.active.price == 0 and p.cash() == 0 and p.run_config().run_seconds == 90.0, "비용 없음, 같은 90초")
+	check(LotGenerator.contents(p.d.active.lot).filter(func(i): return i.container == "").size() >= 3, "바로 주울 물건 있음")
 	p.settle([inst("f/1", "celadon", 950000)])
-	check(not p.free_job_open(), "팔 물건이 있으면 의뢰를 닫음")
-	check(p.sell(p.storage_ids()[0]) and p.cash() >= p.min_start_price(), "판매 후 다시 경매 참가 가능")
+	check(p.d.stage == 0 and p.d.last_run.kind == "job" and not p.d.last_run.passed, "의뢰로는 메인 현장이 넘어가지 않음")
+	check(p.sell(p.storage_ids()[0]) and p.cash() > 0 and p.d.lots[0].site == "arcade", "판 돈으로 메인 경매 복귀")
+	check(p.take_job("job_house"), "의뢰는 횟수 제한 없음")
+
+
+## 메인 현장: 패찰 후 재도전, 미달 재도전, 통과, 재등장 금지
+func stages() -> void:
+	var p := fresh(5_000_000_000)
+	var lot: Dictionary = p.d.lots[0]
+	p.lose_lot(lot)
+	check(p.d.lots.is_empty(), "진 날에는 다시 입찰할 수 없음")
+	p.skip_day()
+	check(p.d.lots[0] == lot, "다음 날 같은 건물로 재도전")
+	p.win_lot(lot, 700000)
+	p.begin_run()
+	var got := int(lot.goal * 0.4)
+	p.settle([inst("g/1", "crt", got)])
+	var again: Dictionary = p.d.lots[0]
+	check(p.d.stage == 0 and again.retry == 1 and again.site == "arcade" and again.goal <= lot.goal - got, "목표 미달이면 남은 금액만 재도전")
+	check(again.seed != lot.seed and LotGenerator.contents(again).all(func(i): return i.key != ""), "재도전은 배치가 바뀜")
+	var cash := p.cash()
+	check(not p.win_lot(again, 0) and p.take_retry() and p.cash() == cash, "재도전은 경매 없이 무료")
+	p.begin_run()
+	p.settle([inst("g/2", "crt", again.goal - 1)])
+	check(p.d.stage == 0 and p.d.lots[0].retry == 2, "1원 모자라도 미달")
+	p.take_retry()
+	p.settle([inst("g/3", "crt", p.d.active.lot.goal)])
+	check(p.d.stage == 1 and p.d.last_run.passed and p.d.lots[0].site == "country_house" and p.d.lots[0].retry == 0, "딱 맞추면 통과, 다음 현장 열림")
+	var q := Profile.load_slot(cfg, SLOT)
+	check(q.d.stage == 1 and q.d.lots == p.d.lots, "저장 후에도 진행 유지")
+	var seen := {"arcade": true}
+	var fair := true
+	while not p.stage_site().is_empty():
+		lot = p.d.lots[0]
+		fair = fair and not seen.has(lot.site) and p.d.lots.size() == 1
+		seen[lot.site] = true
+		p.win_lot(lot, lot.start_price)
+		var ids := p.settle([inst("s/%s" % lot.site, "crt", lot.goal)])
+		p.sell(ids[0])
+	check(fair and seen.size() == 16 and p.d.cleared.size() == 16, "16곳이 한 번씩만, 순서대로")
+	check(p.d.lots.is_empty() and p.can_end(), "크루즈 통과 뒤 결말 가능")
+	check(p.finish_story() and p.d.lots.size() == 4 and p.d.lots.all(func(l): return l.goal == 0 and l.kind == ""), "결말 뒤 무한 경매에는 16곳이 다시 나옴")
+
+
+## 모든 현장의 목표가 금고 없이도 가능한지, 재도전도 가능한지 본다.
+func stage_goals() -> void:
+	var bad := []
+	var lot := {}
+	for site in Catalog.stages():
+		for s in 15:
+			lot = LotGenerator.make_stage(site.key, s + 1, cfg, [])
+			for n in 4:
+				var sum := 0
+				for it in LotGenerator.contents(lot):
+					if it.container not in ["safe", "secret"]:
+						sum += roundi(it.value * it.condition)
+				if sum < lot.goal:
+					bad.append([site.key, s, n, sum, lot.goal])
+				lot = LotGenerator.make_retry(lot, 100 * s + n + 7, int(lot.goal * 0.5), cfg, [])
+	check(bad.is_empty(), "16곳×15시드×재도전 3회 모두 금고 없이 목표 달성 가능 %s" % [bad.slice(0, 3)])
+
+
+## 1.0.0-rc1 저장본에는 메인 현장 정보가 없다.
+func old_save() -> void:
+	var p := fresh(12_345_678)
+	for key in ["stage", "cleared", "main_lot", "last_run", "grand"]:
+		p.d.erase(key)
+	p.d.lots = [LotGenerator.make_lot("diner", 5)]
+	p.save()
+	var q := Profile.load_slot(cfg, SLOT)
+	check(q.cash() == 12_345_678 and q.d.stage == 0 and q.d.lots.size() == 1 and q.d.lots[0].site == "arcade", "이전 저장본은 돈을 유지하고 첫 현장부터")
+	p.d.ending = true
+	p.d.ending_day = 1
+	p.save()
+	q = Profile.load_slot(cfg, SLOT)
+	check(q.stage_site().is_empty() and not q.can_end() and q.d.lots.size() == 4, "결말을 본 저장본은 무한 경매 유지")
 
 
 func t13() -> void:
@@ -245,7 +321,9 @@ func t19() -> void:
 	for id in haul(p, list):
 		p.appraise(id)
 		check(p.exhibit(id), "전시") if not p.d.items[id].state == "exhibit" else null
-	check(p.can_end() and p.finish_story() and not p.finish_story(), "조건을 채우면 결말은 한 번")
+	check(not p.can_end() and p.grand_ready() and not p.open_grand(), "전시만으로는 결말이 나오지 않음")
+	p.d.stage = 16
+	check(p.can_end() and p.finish_story() and not p.finish_story() and p.d.grand, "모두 통과하면 결말은 한 번, 특별 전시 포함")
 	var q := Profile.load_slot(cfg, SLOT)
 	check(q.d.ending and q.exhibit_ids().size() == 5 and q.d.codex.size() == 5 and q.level("tool") == 2, "결말 뒤 전시품·도감·장비 유지")
 	for i in 10:

@@ -11,6 +11,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	if args[1] == "office":
 		await office()
+	elif args[1] == "flow":
+		await flow()
 	elif args[1] == "bench":
 		var bench := Benchmark.new()
 		add_child(bench)
@@ -22,6 +24,52 @@ func _ready() -> void:
 	main.queue_free()
 	await get_tree().process_frame
 	get_tree().quit()
+
+
+## 메인 현장 진행 화면
+func flow() -> void:
+	var p := Profile.create(main.config, 4)
+	p.d.seed = 7
+	p.d.main_lot = {}
+	p.new_day_lots()
+	main.profile = p
+	main.enter_office()
+	await shot("40_first_stage")
+	p.win_lot(p.d.lots[0], 900000)
+	main.start_career_run()
+	main.start_clock()
+	for id in main.run.items:
+		if main.run.items[id].container == "" and main.run.cargo_units() < 1 and main.run.worth(id) < main.hud.goal * 0.6:
+			main.run._move(id, RunController.Loc.CARGO)
+	await shot("41_hud_goal")
+	main.run.abandon()
+	await shot("42_result_fail")
+	main._on_menu("to_office")
+	await shot("43_retry")
+	p.take_retry()
+	main.start_career_run()
+	main.start_clock()
+	for id in main.run.items:
+		main.run._move(id, RunController.Loc.CARGO)
+	main.run.abandon()
+	await shot("44_result_pass")
+	p.d.stage = 9
+	p.d.cash = 41_000_000
+	p.d.main_lot = {}
+	p.new_day_lots()
+	main._on_menu("to_office")
+	main.enter_office()
+	GameText.locale = "en"
+	main.office.refresh(true)
+	await shot("45_stage10_en")
+	GameText.locale = "ko"
+	p.d.stage = 16
+	p.d.grand = true
+	main.show_ending()
+	await shot("46_ending")
+	for ext in ["", ".bak"]:
+		if FileAccess.file_exists(Profile.path(4) + ext):
+			DirAccess.remove_absolute(Profile.path(4) + ext)
 
 
 func office() -> void:

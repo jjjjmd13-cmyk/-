@@ -9,6 +9,9 @@ var run: RunController
 var player: Player
 var site: Site
 var survey := false
+## 메인 현장의 통과 목표. 0이면 표시하지 않는다.
+var goal := 0
+var _goal_met := false
 
 var timer_label: Label
 var prompt_label: Label
@@ -93,6 +96,8 @@ func _init() -> void:
 
 func bind(p_run: RunController, p_player: Player, p_site: Site, p_survey := false) -> void:
 	survey = p_survey
+	goal = 0
+	_goal_met = false
 	run = p_run
 	player = p_player
 	site = p_site
@@ -184,6 +189,15 @@ func _process(_delta: float) -> void:
 	var drop := run.next_drop()
 	if drop:
 		bag_label.text += "\n" + GameText.t("next_drop") % [GameText.key("drop"), run.items[drop].def.display_name()]
+	if goal > 0:
+		var loaded := 0
+		for id in run.ids_at(RunController.Loc.CARGO):
+			loaded += run.worth(id)
+		var met := loaded >= goal
+		if met and not _goal_met:
+			show_message(GameText.t("goal_met"))
+		_goal_met = met
+		bag_label.text = (GameText.t("hud_goal_ok") % GameText.short(loaded) if met else GameText.t("hud_goal") % [GameText.short(loaded), GameText.short(goal)]) + "\n" + bag_label.text
 	bag_label.get_parent().visible = not survey
 	# 줄 수가 바뀌어도 아래쪽 여백을 유지한다.
 	var bag_box := bag_label.get_parent() as Control

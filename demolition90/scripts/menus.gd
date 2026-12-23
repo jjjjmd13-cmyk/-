@@ -83,6 +83,8 @@ func _rebuild() -> void:
 			var p: Profile = _data
 			_text(GameText.t("ending_title"), 64, UiKit.AMBER)
 			_text(GameText.t("ending_text") % [p.d.runs, GameText.short(p.d.total_sales), p.d.codex.size()], 28)
+			if p.d.grand:
+				_text(GameText.t("grand_text"), 28, UiKit.AMBER)
 			_button("ending_go")
 	UiKit.focus_first(_column)
 
@@ -182,7 +184,15 @@ func _result() -> void:
 	_text("%s\n%s" % [GameText.t("res_secured"), _names(run, r.secured, _data.career)], 25)
 	_text("%s\n%s" % [GameText.t("res_lost"), _names(run, r.lost, _data.career)], 25, Color(0.85, 0.62, 0.56))
 	if _data.career:
+		var last: Dictionary = _data.profile.d.last_run
+		if last.kind == "main":
+			_text(GameText.t("res_pass" if last.passed else "res_fail") % [GameText.short(last.got), GameText.short(last.goal)], 34 if last.passed else 26, UiKit.GOOD if last.passed else UiKit.BAD)
+			if last.passed:
+				var next: Dictionary = _data.profile.stage_site()
+				_text(GameText.t("res_next") % Catalog.text(next, "name") if next else GameText.t("res_last"), 28)
 		_text(GameText.t("res_career") % [GameText.short(r.bid), GameText.short(_data.low), GameText.short(_data.high)], 28, UiKit.AMBER)
+		if _data.profile.can_end():
+			_button("to_ending")
 		_button("to_office")
 	else:
 		_text(GameText.t("res_money") % [r.sales, r.bid, r.profit, r.balance].map(GameText.won), 30, UiKit.AMBER)
