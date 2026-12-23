@@ -50,7 +50,9 @@ func _ready() -> void:
 		await get_tree().physics_frame
 		var site := main.site
 		var sections := ["entry", "focus", "office", "floor", "ceiling", "east", "west"]
-		if site.layout.site.template == "rooms":
+		if site.layout.plan.get("deck", false):
+			sections.append("harbor")
+		if site.layout.site.template == "rooms" or not site.layout.plan.is_empty():
 			sections.append("rooms")
 		for section in sections:
 			var name_in_scene: String = section + "_" + key

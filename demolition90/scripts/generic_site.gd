@@ -29,7 +29,11 @@ var _finish: Array
 
 ## 건물 장식은 현장 좌표로 제작했다. 붕괴할 때 원래 벽을 따라 움직이도록 붙인다.
 func _dress(parent: Node3D, section: String) -> bool:
-	var model := Art.piece(_finish[0], section + "_" + str(layout.site.key))
+	var kit: String = _finish[0]
+	if not layout.plan.is_empty():
+		if section in ["floor", "focus", "rooms"] or (layout.plan.get("deck", false) and section in ["west", "ceiling"]):
+			kit = "RoutesA" if kit in ["MainStreet", "City"] else "RoutesB"
+	var model := Art.piece(kit, section + "_" + str(layout.site.key))
 	if model == null:
 		return false
 	model.position = -parent.position
@@ -44,6 +48,7 @@ func _build_building() -> void:
 	floor_box.name = "Floor"
 	_dress(floor_box, "floor")
 	var decorated := false
+	var deck: bool = layout.plan.get("deck", false)
 	for w in layout.walls:
 		var wall := _solid(w.size, w.pos, _wall_mat(w.mat))
 		var p: Vector3 = w.pos
@@ -51,17 +56,24 @@ func _build_building() -> void:
 			_dress(wall, "entry")
 		elif is_equal_approx(p.z, -d) and w.size.x > 9.0:
 			_dress(wall, "office")
+			if not layout.plan.is_empty():
+				_dress(wall, "rooms")
+				_dress(wall, "focus")
 		elif is_equal_approx(p.x, 5.0):
 			_dress(wall, "east")
-		elif is_equal_approx(p.x, -5.0) and is_equal_approx(p.y, 3.0):
+		elif is_equal_approx(p.x, -5.0) and is_equal_approx(p.y, 0.45 if deck else 3.0):
 			_dress(wall, "west")
+		elif not layout.plan.is_empty():
+			continue
 		elif is_equal_approx(p.z, layout.back_z) and is_equal_approx(p.x, 1.8) and p.y > 2.2:
 			decorated = _dress(wall, "focus")
 		elif layout.site.template == "rooms" and is_equal_approx(p.x, 0.6) and is_zero_approx(p.z + w.size.z * 0.5):
 			_dress(wall, "rooms")
+	# 크루즈 산책 갑판은 난간만 두고 실내 선실 위까지만 지붕으로 덮는다.
+	var roof_start := -2.22 if deck else -5.1
 	var pieces := 4
 	for i in pieces:
-		var ceiling := _solid(Vector3(10.2, 0.16, d / pieces), Vector3(0, H + 0.08, -d * (i + 0.5) / pieces), Art.mat("concrete"))
+		var ceiling := _solid(Vector3(5.1 - roof_start, 0.16, d / pieces), Vector3((5.1 + roof_start) * 0.5, H + 0.08, -d * (i + 0.5) / pieces), Art.mat("concrete"))
 		if i == 1:
 			_dress(ceiling, "ceiling")
 	var trim := Art.mat("wood", _finish[2])
@@ -78,6 +90,17 @@ func _build_building() -> void:
 		_fall.append(tube)
 		_add_lamp(p + Vector3.DOWN * 0.52, 1.0, 5.6, Color(_finish[3]))
 	_label(Catalog.text(layout.site, "name"), Vector3(1.8, 2.99, 0.28), 0, 74, Color(0.95, 0.85, 0.55))
+	if not layout.plan.is_empty():
+		for gate in layout.plan.gates:
+			var sign_text: String = gate[5] if GameText.locale == "en" else gate[4]
+			var pos := Vector3(gate[0], 2.465, -gate[1])
+			var yaw: float = gate[2] * PI * 0.5
+			var normal := Basis(Vector3.UP, yaw).z * 0.176
+			var color := Color("ffe19e") if gate[6] else Color("f3f6ed")
+			var font_size := 31 if sign_text.length() > 8 else 38
+			_label(sign_text, pos + normal, yaw, font_size, color)
+			_label(sign_text, pos - normal, yaw + PI, font_size, color)
+		return
 	_label("OFFICE" if GameText.locale == "en" else "관리실", Vector3(1.8, 2.43, layout.back_z + 0.212), 0, 40, Color(0.95, 0.9, 0.75))
 	if decorated:
 		return

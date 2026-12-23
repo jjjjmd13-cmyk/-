@@ -2,7 +2,7 @@ class_name SiteLayout
 extends RefCounted
 ## 시드로 현장 구조를 정하는 순수 데이터. 같은 현장과 시드는 항상 같은 배치다.
 ## 공통 좌표: 입구 z=0, 안쪽 -z, 건물 폭 x -5~5, 출입구 x 0.3~3.3, 차량은 모든 현장에서 같은 자리.
-## 막힌 배치는 길 찾기로 걸러 낸다.
+## 신규 매물은 현장별 도면을 사용한다. 기존 매물은 예전 생성 순서를 그대로 재현한다.
 
 const H := 3.2
 const SPAWN := Vector3(1.8, 0, 1.6)
@@ -18,6 +18,9 @@ const PROPS := {
 	crate = [Vector3(0.7, 0.55, 0.6)],
 }
 
+const PLAN_VERSION := 1
+static var _plans := {}
+var plan := {}
 var site: Dictionary
 var walls: Array = []  # { size, pos, mat }
 var props: Array = []  # { kind, pos, yaw, size }
@@ -35,7 +38,23 @@ var _rng := RandomNumberGenerator.new()
 static var _known := {}
 
 
-static func build(site_key: String, seed_value: int) -> SiteLayout:
+static func for_lot(lot: Dictionary) -> SiteLayout:
+	return build(lot.site, lot.seed, int(lot.get("plan_version", 0)))
+
+
+static func build(site_key: String, seed_value: int, version := PLAN_VERSION) -> SiteLayout:
+	if version == PLAN_VERSION and site_key != "arcade":
+		if _plans.is_empty():
+			_plans = JSON.parse_string(FileAccess.get_file_as_string("res://data/floorplans.json"))
+		var current := SiteLayout.new()
+		current.plan = _plans[site_key]
+		current.site = Catalog.sites()[site_key]
+		current.depth = current.site.depth
+		current._rng.seed = hash("%s/%d" % [site_key, seed_value])
+		current._shell()
+		current._build_plan()
+		return current
+
 	var id := "%s/%d" % [site_key, seed_value]
 	if _known.has(id):
 		return _attempt(site_key, seed_value + _known[id] * 7_000_003)
@@ -117,6 +136,8 @@ func _shell() -> void:
 	_wall(-5, 5, -depth - 0.1, -depth + 0.1)
 	# 왼쪽 창벽: 창 두 곳은 열려 있어 짐을 던질 수 있다.
 	_wall(-5.1, -4.9, -depth, 0, 0, 0.9)
+	if plan.get("deck", false):
+		return
 	_wall(-5.1, -4.9, -depth, 0, 2.8, H)
 	var bays := int(depth / 3.0)
 	var open_bay := _rng.randi_range(1, bays - 1)
@@ -125,6 +146,32 @@ func _shell() -> void:
 	for i in bays:
 		if i != 0 and i != open_bay:
 			_wall(-5.02, -4.98, -depth * (i + 1) / bays + 0.25, -depth * i / bays - 0.25, 0.9, 2.8, "glass")
+
+
+## 도면의 두 번째 축은 입구에서 안쪽으로 잰 거리(m), 방향은 90도 단위다.
+func _build_plan() -> void:
+	for w in plan.walls:
+		if w[0] == w[2]:
+			_wall(w[0] - 0.08, w[0] + 0.08, -w[1], -w[3], 0.0, w[4])
+		else:
+			_wall(minf(w[0], w[2]), maxf(w[0], w[2]), -w[1] - 0.08, -w[1] + 0.08, 0.0, w[4])
+	for g in plan.gates:
+		var span := footprint(Vector3(g[3], 0, 0.16), g[2] * PI / 2) * 0.5
+		_wall(g[0] - span.x, g[0] + span.x, -g[1] - span.z, -g[1] + span.z, 2.2)
+		if g[6]:
+			_locked_door("store", Vector3(g[0], 0, -g[1]), g[2] * PI / 2, g[3])
+	back_z = -plan.safe[1] + 0.55
+	_safe(plan.safe[0], back_z)
+	_niche(Vector3(plan.secret[0], 0, -plan.secret[1]), 0.0)
+	for f in plan.props:
+		var kinds: PackedStringArray = f[0].split("/")
+		var kind := kinds[_rng.randi_range(0, kinds.size() - 1)]
+		_prop(kind, Vector3(f[1], 0, -f[2]), f[3] * PI / 2, f.size() > 4 and bool(f[4]))
+	# 통로와 문을 비운 큰 짐 전용 자리. 실제 배정은 LotGenerator에서 시드로 결정한다.
+	for point in plan.freight:
+		slots.append({pos = Vector3(point[0], 0, -point[1]), yaw = point[2] * PI / 2, big = true, container = "", prize = false})
+	for light in plan.lamps:
+		lamps.append(Vector3(light[0], H, -light[1]))
 
 
 ## z 위치의 가로 벽. doors: [[x0, x1], ...]
@@ -210,9 +257,13 @@ func _house() -> void:
 
 
 ## 금고방. 금고는 문 옆 벽에 붙어 있어 열면서 출구를 볼 수 있다.
-func _back_room(x: float, wall_z: float) -> void:
+func _safe(x: float, wall_z: float) -> void:
 	containers.safe = {kind = "safe", seconds = [8.0, 8.0, 10.0, 12.0, 15.0][site.tier], pos = Vector3(x, 0.75, wall_z - 0.55), yaw = 0.0, size = Vector3(0.95, 0.9, 0.78), clue = "clue_safe"}
 	slots.append({pos = Vector3(x, 1.07, wall_z - 0.72), yaw = 0.0, big = false, container = "safe", prize = true})
+
+
+func _back_room(x: float, wall_z: float) -> void:
+	_safe(x, wall_z)
 	_prop(_kind(), Vector3(4.3, 0, -depth + 0.55), 0.0, true)
 	if depth + wall_z > 3.5:
 		_chest("desk", Vector3(2.5, 0, -depth + 0.45), 0.0)
@@ -242,7 +293,7 @@ func _prop(kind: String, pos: Vector3, yaw: float, prize := false) -> void:
 	for s in ([-0.3, 0.3] if many else [0.0]):
 		slots.append({pos = pos + side * s * size.x * 0.8 + Vector3.UP * size.y, yaw = yaw, big = false, container = "", prize = prize})
 	# 큰 짐은 바닥의 소품 옆이 아니라 앞에 놓아 길을 막지 않게 충돌이 없는 자리로 둔다.
-	if kind in ["table", "bed", "case", "washer", "pcdesk", "sofa", "gtable", "pedestal", "bookshelf", "rack"] and _rng.randf() < 0.45:
+	if plan.is_empty() and kind in ["table", "bed", "case", "washer", "pcdesk", "sofa", "gtable", "pedestal", "bookshelf", "rack"] and _rng.randf() < 0.45:
 		slots.append({pos = pos + Basis(Vector3.UP, yaw).z * (size.z / 2 + 0.35), yaw = yaw, big = true, container = "", prize = prize})
 
 
@@ -274,7 +325,7 @@ func unreachable() -> Array:
 
 
 ## 출발점에서 걸어갈 수 있는 칸 (CELL 간격)
-func walkable() -> Dictionary:
+func walkable(doors_open := true) -> Dictionary:
 	var blocked := {}
 	var boxes := []
 	for w in walls:
@@ -283,8 +334,10 @@ func walkable() -> Dictionary:
 	for p in props:
 		boxes.append([p.pos, footprint(p.size, p.yaw)])
 	for c in containers.values():
-		if c.kind != "door":
+		if c.kind != "door" or not doors_open:
 			boxes.append([c.pos, footprint(c.size, c.yaw)])
+		if c.kind == "safe" and not plan.is_empty():
+			boxes.append([c.pos + Vector3(0.05, 0, 0.05), Vector3(1.3, 0.75, 0.75)])
 	for b in boxes:
 		var half: Vector3 = b[1] / 2 + Vector3.ONE * 0.3
 		for x in range(ceili((b[0].x - half.x) / CELL), floori((b[0].x + half.x) / CELL) + 1):

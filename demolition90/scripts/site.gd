@@ -395,13 +395,16 @@ func _build_outside() -> void:
 	_hit_box(Vector3(40, 0.2, 40), Vector3(0, -0.13, 0))
 	for b in [[Vector3(0.2, 8, 34), Vector3(-9, 4, -5)], [Vector3(0.2, 8, 12), Vector3(8, 4, 5)], [Vector3(18, 8, 0.2), Vector3(-0.5, 4, 10.5)], [Vector3(4, 8, 0.2), Vector3(-7, 4, -layout.depth)], [Vector3(3, 8, 0.2), Vector3(6.5, 4, 0)]]:
 		_hit_box(b[0], b[1])
-	var street := Art.part("Street")
-	add_child(street)
-	var awning := street.find_child("Roof_Awning", true, false) as Node3D
-	if self is ArcadeSite:
-		_fall.append(awning)
+	if layout.plan.get("deck", false):
+		add_child(Art.piece("RoutesB", "harbor_cruise"))
 	else:
-		awning.visible = false
+		var street := Art.part("Street")
+		add_child(street)
+		var awning := street.find_child("Roof_Awning", true, false) as Node3D
+		if self is ArcadeSite:
+			_fall.append(awning)
+		else:
+			awning.visible = false
 	# 승합차: 뒷문이 건물 쪽으로 열려 있다.
 	var van := Art.part("Van_Open")
 	van.position = Vector3(1.8, 0, 6.3)
@@ -479,7 +482,7 @@ func _add_lamp(pos: Vector3, energy := 1.0, reach := 6.0, color := Color(0.82, 0
 
 
 func _build_effects() -> void:
-	var z := layout.back_z
+	var z := layout.back_z if layout.plan.is_empty() else -layout.depth + 3.8
 	for p in [Vector3(-2, H - 0.1, -3), Vector3(1.5, H - 0.1, -6), Vector3(-1, H - 0.1, z + 2), Vector3(3, H - 0.1, z - 1.6)]:
 		var dust := _particles(p, 40, 2.6)
 		_dust.append(dust)
@@ -494,13 +497,17 @@ func _build_effects() -> void:
 	motes.emitting = true
 	add_child(_cracks)
 	_cracks.visible = false
-	for spec in [[Vector3(0.75, 3.05, z + 0.115), 0.0], [Vector3(4.88, 3.05, -2.6), -PI / 2], [Vector3(4.3, 3.05, z - 0.115), PI], [Vector3(-2.2, 3.05, -0.115), PI]]:
+	var rear := z if layout.plan.is_empty() else -layout.depth
+	var front := z if layout.plan.is_empty() else 0.0
+	for spec in [[Vector3(0.75, 3.05, rear + 0.115), 0.0], [Vector3(4.88, 3.05, -2.6), -PI / 2], [Vector3(4.3, 3.05, front - 0.115), PI], [Vector3(-2.2, 3.05, -0.115), PI]]:
 		var crack := Art.part("Wall_Fracture")
 		crack.position = spec[0]
 		crack.rotation.y = spec[1]
 		_cracks.add_child(crack)
 	var beacon := Art.part("Beacon")
 	beacon.position = Vector3(3.9, 2.45, z - 0.2)
+	if not layout.plan.is_empty():
+		beacon.position = Vector3(2.94, 2.91, -0.21)
 	add_child(beacon)
 	_fall.append(beacon)
 	for mesh: MeshInstance3D in beacon.find_children("*", "MeshInstance3D", true, false) + ([beacon] if beacon is MeshInstance3D else []):
@@ -512,7 +519,7 @@ func _build_effects() -> void:
 				_beacon_mat.emission_energy_multiplier = 3
 				_beacon_mat.emission_enabled = false
 				mesh.set_surface_override_material(i, _beacon_mat)
-	_beacon.position = Vector3(3.9, 2.4, z - 0.45)
+	_beacon.position = beacon.position + Vector3(0, -0.05, -0.25)
 	_beacon.light_color = Color(1, 0.04, 0.02)
 	_beacon.omni_range = 6
 	_beacon.visible = false

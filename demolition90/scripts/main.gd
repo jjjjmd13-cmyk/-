@@ -175,7 +175,7 @@ func start_career_run() -> void:
 
 func _build(lot: Dictionary, cfg: RunConfig, bid: int, run_id := "", repro := false) -> void:
 	_clear_run()
-	var layout := SiteLayout.build(lot.site, lot.seed)
+	var layout := SiteLayout.for_lot(lot)
 	run = RunController.new(cfg, LotGenerator.contents(lot), layout.containers, bid, run_id)
 	if repro:
 		run.apply_safe_repro()

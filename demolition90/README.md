@@ -6,6 +6,10 @@
 - 엔진: Godot 4.3 stable 표준판, GDScript, Forward+, Windows x64, 마우스와 키보드, 한국어·영어
 - 실행: Godot 4.3에서 `demolition90/project.godot`를 가져온 뒤 **F5** (첫 가져오기는 텍스처 변환 때문에 1~2분)
 
+[20곳의 배치도와 반출 경로](docs/MAPS.md) · [장소별 3D 미리보기](docs/PLACES.md)
+
+은하오락실은 연습 모드의 고유 구조를 유지합니다. 나머지 19곳은 현장마다 벽, 출입구, 잠긴 방과 가구 배치가 다릅니다. 저장본에 이미 있는 매물은 원래 구조로 이어집니다.
+
 ## 진행 방식
 
 답사(보기만, 시간 정지) → 경매 → 90초 반출 → 감정·복원·판매·전시 → 장비 구매 → 다음 현장
@@ -42,7 +46,8 @@
 | 문구 | `scripts/game_text.gd` |
 | 소리 | `assets/audio/*.wav` 같은 이름으로 교체 |
 | 현장·가구·반출품 모델 | [현장 19곳 미리보기와 모델 교체 방법](docs/PLACES.md) · `EunhaArt/Parts` |
-| 나머지 현장의 구조 / 겉모습 | `scripts/site_layout.gd` / `scripts/generic_site.gd` |
+| 현장별 평면도와 편집법 | [배치 데이터](data/floorplans.json) · [지도와 편집법](docs/MAPS.md) |
+| 현장 생성과 겉모습 | `scripts/site_layout.gd` / `scripts/generic_site.gd` |
 
 ## 구조
 

@@ -10,6 +10,7 @@ static func make_lot(site_key: String, seed_value: int, scale := 1.0, free := fa
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("lot/%s/%d" % [site_key, seed_value])
 	var lot := {id = "LOT-%s-%d" % [site_key, seed_value], site = site_key, seed = seed_value, scale = scale, free = free, unique = "", kind = "", goal = 0, retry = 0, spent = 0}
+	lot.plan_version = SiteLayout.PLAN_VERSION
 	lot.start_price = 0 if free else int(site.start_price * scale / 10000) * 10000
 	if not free and rng.randf() < [0, 0.08, 0.12, 0.25, 0.4][site.tier]:
 		for def: ItemDef in Catalog.items().values():
@@ -74,7 +75,7 @@ static func practice_lot() -> Dictionary:
 
 
 static func contents(lot: Dictionary) -> Array:
-	var layout := SiteLayout.build(lot.site, lot.seed)
+	var layout := SiteLayout.for_lot(lot)
 	var out := []
 	if lot.seed == 0:
 		for i in ARCADE_ORDER.size():
