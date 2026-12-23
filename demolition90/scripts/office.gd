@@ -128,6 +128,8 @@ func _tab_lots() -> void:
 		UiKit.label(c, GameText.t("lot_look") % Catalog.text(site, "clue"), 20, UiKit.DIM)
 		if lot.get("goal", 0) > 0:
 			UiKit.label(c, GameText.t("pass_goal") % GameText.short(lot.goal), 24, UiKit.GOOD)
+		if site.has("rule"):
+			UiKit.label(c, GameText.t("rule_" + site.rule), 21, UiKit.AMBER)
 		if lot.get("retry", 0) > 0:
 			UiKit.label(c, GameText.t("retry_note"), 21, UiKit.AMBER)
 			var again := UiKit.row(c, 24)
@@ -182,6 +184,8 @@ func _draw_won() -> void:
 	UiKit.label(c, GameText.t("won_info") % [GameText.short(a.price), GameText.won(profile.cash()), cfg.bag_slots, cfg.van_capacity], 26)
 	if a.lot.get("goal", 0) > 0:
 		UiKit.label(c, GameText.t("pass_goal") % GameText.short(a.lot.goal), 26, UiKit.GOOD)
+	if site.has("rule"):
+		UiKit.label(c, GameText.t("rule_" + site.rule), 22, UiKit.AMBER)
 	UiKit.label(c, GameText.t("lot_look") % Catalog.text(site, "clue"), 22, UiKit.DIM)
 	var row := UiKit.row(c)
 	UiKit.button(row, GameText.t("depart"), func(): depart_requested.emit())

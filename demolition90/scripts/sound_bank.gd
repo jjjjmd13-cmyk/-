@@ -4,7 +4,7 @@ extends Node
 
 const ALERTS := ["stage_1", "stage_2", "stage_3", "stage_4", "stage_5", "tick"]
 const MUSIC := ["music_office", "music_run"]
-const EFFECTS := ["start", "pick", "drop", "throw", "break", "deny", "step", "load", "open", "work", "cash", "gavel", "bid"]
+const EFFECTS := ["start", "pick", "drop", "throw", "break", "deny", "step", "load", "open", "work", "cash", "gavel", "bid", "crack", "shutter", "water"]
 
 var _players := {}
 

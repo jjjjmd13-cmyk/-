@@ -13,6 +13,8 @@ func _ready() -> void:
 		await office()
 	elif args[1] == "flow":
 		await flow()
+	elif args[1] == "rules":
+		await rules()
 	elif args[1] == "bench":
 		var bench := Benchmark.new()
 		add_child(bench)
@@ -109,6 +111,34 @@ func office() -> void:
 	for ext in ["", ".bak"]:
 		if FileAccess.file_exists(Profile.path(9) + ext):
 			DirAccess.remove_absolute(Profile.path(9) + ext)
+
+
+## 특별 규칙 현장과 연습 메뉴
+func rules() -> void:
+	await shot("50_title")
+	main.practice("country_house", 77)
+	await shot("51_ready")
+	main.start_clock()
+	for z in range(-6, 0):
+		main.site.rule._break(Vector2i(1 if z > -4 else 0, z))
+	await at(55, Vector3(1.6, 0, -5.4), Vector3(1.8, 0.2, 0))
+	await shot("52_floor")
+	main.practice("store", 77)
+	main.start_clock()
+	await at(62, Vector3(1.0, 0, -4.2), Vector3(1.9, 1.5, 0))
+	await shot("53_shutter_high")
+	await at(22, Vector3(1.8, 0, -3.4), Vector3(1.8, 1.2, 0))
+	await shot("54_shutter_low")
+	main.practice("laundry", 77)
+	main.start_clock()
+	await at(50, Vector3(1.9, 0, -0.6), Vector3(-1.4, 0.7, -7))
+	await get_tree().create_timer(1.2).timeout
+	await shot("55_flood")
+	await at(20, Vector3(3.4, 0, -7.4), Vector3(0.5, 0.7, -1))
+	await get_tree().create_timer(1.2).timeout
+	await shot("56_flood_late")
+	main.run.abandon()
+	await shot("57_result")
 
 
 func one_site(key: String) -> void:

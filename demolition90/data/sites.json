@@ -42,6 +42,7 @@
   "history_en": "Sixty years of one family. The children left without checking the rooms.",
   "clue_ko": "장롱 바닥, 벽지의 이음새",
   "clue_en": "Wardrobe floors, wallpaper seams",
+  "rule": "floor",
   "range_hidden": false
  },
  {
@@ -68,6 +69,7 @@
   "history_en": "Closed overnight after a dispute with head office.",
   "clue_ko": "점장실 금고, 카운터 아래",
   "clue_en": "The manager's safe, under the counter",
+  "rule": "shutter",
   "range_hidden": false
  },
  {
@@ -93,6 +95,7 @@
   "history_en": "Thirty years of clothes nobody collected.",
   "clue_ko": "주인 없는 명품 옷, 세탁기 모터",
   "clue_en": "Unclaimed designer clothes, washer motors",
+  "rule": "flood",
   "range_hidden": false
  },
  {

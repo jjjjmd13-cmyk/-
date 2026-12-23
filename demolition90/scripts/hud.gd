@@ -24,6 +24,7 @@ var _icon: WarningIcon
 var _prompt_box: PanelContainer
 var _bar: ProgressBar
 var _marker: Label
+var _rule: Label
 var _bag_panel: PanelContainer
 var _bag_list: Label
 var _center: Label
@@ -62,6 +63,10 @@ func _init() -> void:
 	timer_label = _label(row, 56)
 	timer_label.custom_minimum_size.x = 170
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	_rule = _label(_box(root), 24)
+	_rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rule.add_theme_color_override("font_color", AMBER)
 
 	bag_label = _label(_anchored(_box(root), Control.PRESET_BOTTOM_LEFT, Vector2(24, -24)), 32)
 	_marker = _label(root, 30)
@@ -205,6 +210,7 @@ func _process(_delta: float) -> void:
 	bag_box.position = Vector2(24, bag_box.get_parent_control().size.y - 24 - bag_box.size.y)
 	_update_marker(metres)
 	_update_prompt()
+	_update_rule()
 	_update_bag()
 
 	var ready := run.phase == RunController.Phase.READY
@@ -233,6 +239,19 @@ func _update_marker(metres: int) -> void:
 	_marker.visible = metres > 0
 
 
+## 시작 전과 답사 중에는 규칙 설명, 반출 중에는 지금 상태를 보여 준다.
+func _update_rule() -> void:
+	var box := _rule.get_parent() as Control
+	box.visible = site.rule != null
+	if not box.visible:
+		return
+	var text := site.rule.status() if run.phase == RunController.Phase.RUNNING else GameText.t("rule_" + site.rule.kind)
+	if _rule.text != text:
+		_rule.text = text
+	box.reset_size()
+	box.position = Vector2((box.get_parent_control().size.x - box.size.x) / 2, 24 if survey else 112)
+
+
 static func _num(value: float) -> String:
 	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
 
@@ -255,6 +274,8 @@ func _update_prompt() -> void:
 					text = GameText.t("repress") % GameText.key("interact")
 				elif def.parts:
 					text += "     [%s]  %s  %s" % [GameText.t("lmb"), GameText.t("dismantle"), GameText.t("sec") % _num(run.hold_seconds("dismantle", t.id))]
+				if run.items[t.id].has("dry"):
+					text += "   ·   " + GameText.t("soaked") % roundi(run.items[t.id].condition * 100)
 			"open":
 				text = e + _open_name(t.id) + "  " + GameText.t("sec") % _num(run.hold_seconds("open", t.id))
 			"van":

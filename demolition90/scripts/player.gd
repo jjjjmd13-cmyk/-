@@ -136,11 +136,15 @@ func _move(delta: float) -> void:
 		speed = cfg.carry_speed
 	elif Input.is_action_pressed("run"):
 		speed = cfg.run_speed
+	if site.rule:
+		speed *= site.rule.speed_scale(position)
 	var dir := Input.get_vector("left", "right", "forward", "back")
 	var wish := global_basis * Vector3(dir.x, 0, dir.y) * speed
 	velocity.x = move_toward(velocity.x, wish.x, cfg.acceleration * delta)
 	velocity.z = move_toward(velocity.z, wish.z, cfg.acceleration * delta)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+	if site.rule and not survey:
+		velocity = site.rule.filter(position, velocity, delta)
 	var wanted := velocity
 	move_and_slide()
 	for i in get_slide_collision_count():
@@ -163,6 +167,8 @@ func _update_crouch() -> bool:
 	if low and not want:
 		var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.UP * (STAND + 0.05), Site.L_WORLD)
 		want = not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	if site.rule and site.rule.force_crouch(position):
+		want = true
 	_capsule.height = CROUCH if want else STAND
 	_shape.position.y = _capsule.height / 2
 	camera.position.y = _capsule.height - 0.13

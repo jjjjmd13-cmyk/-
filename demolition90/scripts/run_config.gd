@@ -38,6 +38,23 @@ extends Resource
 @export var damage_speed: float = 2.5
 @export var damage_scale: float = 0.12
 
+@export_group("현장 규칙")
+## 시골집: 꺼진 마루를 건널 때의 속도 배율
+@export var broken_floor_speed: float = 0.45
+## 편의점: 셔터가 내려오기 시작하고 멈추는 남은 시간, 멈춘 높이(m)
+@export var shutter_from: float = 75.0
+@export var shutter_to: float = 20.0
+@export var shutter_low: float = 1.15
+## 세탁소: 물이 차기 시작하고 다 차는 남은 시간, 깊이(m), 배관이 터지는 남은 시간
+@export var flood_from: float = 68.0
+@export var flood_to: float = 40.0
+@export var flood_depth: float = 0.16
+@export var flood_bursts: Array[float] = [54.0, 38.0, 22.0]
+@export var water_speed: float = 0.9
+## 젖은 물건이 1초에 잃는 상태와, 젖기만 해서는 더 떨어지지 않는 하한 비율
+@export var soak_rate: float = 0.03
+@export var soak_floor: float = 0.4
+
 @export_group("경매")
 @export var bid_close_seconds: float = 3.0
 @export var bid_open_seconds: float = 10.0

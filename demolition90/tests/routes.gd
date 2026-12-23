@@ -1,5 +1,6 @@
 extends Node
 ## 새 도면의 실제 걷는 거리로 통과 목표에 걸리는 시간을 어림한다. 길과 물건 값을 모두 아는 플레이라서 사람보다 빠르다.
+## 특별 규칙은 셔터 마감, 젖는 시각, 꺼진 마루의 지연만 어림해 넣었다.
 const C := 0.2
 var cells := {}
 func dist(from: Vector2i) -> Dictionary:
@@ -41,21 +42,29 @@ func _ready() -> void:
 			back = (from_van[stand(layout.containers.safe.pos + Vector3(0, 0, -0.8))] * C + 0.8)
 			var closed: Dictionary = layout.walkable(false)
 			var left := []
+			var zones := RuleFlood.plan_zones(layout, cfg.flood_bursts) if site.get("rule") == "flood" else []
 			for it in LotGenerator.contents(lot):
 				if it.container in ["safe", "secret"]: continue
 				var at := stand(it.pos)
-				left.append({v = it.value * it.condition, at = at, big = Catalog.item(it.key).two_handed, slots = Catalog.item(it.key).bag_slots, extra = (1.0 if it.container else 0.0), door = not closed.has(at)})
-			var t := 0.0; var got := 0.0; var bag := 0; var held := 0.0; var pos := van; var door := false; var maps := {van: from_van}
+				# 젖기 시작하는 시각(출발 후 초). 바닥의 물건은 물이 차면, 나머지는 위의 배관이 터지면 젖는다.
+				var wet := INF
+				for z in zones:
+					if z.has("at") and z.area.has_point(Vector2(it.pos.x, -it.pos.z)): wet = 90.0 - z.at
+				if zones and it.pos.y < 0.4: wet = minf(wet, 90.0 - 63.0)
+				left.append({wet = wet, v = it.value * it.condition, at = at, big = Catalog.item(it.key).two_handed, slots = Catalog.item(it.key).bag_slots, extra = (1.0 if it.container else 0.0), door = not closed.has(at)})
+			var slow := 0.0; var t := 0.0; var got := 0.0; var bag := 0; var held := 0.0; var pos := van; var door := false; var maps := {van: from_van}
 			while got < lot.goal and t < 300 and (left or held > 0):
 				var d: Dictionary = maps.get(pos, {})
 				if d.is_empty(): d = dist(pos); maps[pos] = d
-				var best = null; var score := 0.0
+				var best = null; var score := 0.0; var worth := 0.0
 				for it in left:
 					if it.big and bag > 0 or bag + it.slots > 6: continue
+					if it.big and site.get("rule") == "shutter" and t + d[it.at] * C / speed + from_van[it.at] * C / 2.3 > 42: continue
 					var cost: float = d[it.at] * C / speed + 0.8 + it.extra + (3.0 if it.door and not door else 0.0)
 					if it.big: cost += from_van[it.at] * C / 2.3 + 1
 					else: cost += from_van[it.at] * C / speed * 0.4
-					if it.v / cost > score: score = it.v / cost; best = it
+					var v: float = it.v * maxf(cfg.soak_floor, 1.0 - cfg.soak_rate * maxf(0, t + d[it.at] * C / speed - it.wet)) if it.wet < INF else it.v
+					if v / cost > score: score = v / cost; best = it; worth = v
 				if best == null or got + held >= lot.goal:
 					t += (from_van[pos] * C + 0.8) / speed + 1.0; got += held; held = 0; bag = 0; pos = van
 					if best == null and not left: break
@@ -63,8 +72,8 @@ func _ready() -> void:
 				left.erase(best)
 				t += d[best.at] * C / speed + 0.8 + best.extra + (3.0 if best.door and not door else 0.0)
 				door = door or best.door
-				if best.big: t += from_van[best.at] * C / 2.3 + 1.0; got += best.v; pos = van
-				else: held += best.v; bag += best.slots; pos = best.at
+				if best.big: t += from_van[best.at] * C / 2.3 + 1.0 + slow; got += worth; pos = van; slow = 1.0 if site.get("rule") == "floor" else 0.0
+				else: held += worth; bag += best.slots; pos = best.at
 			t += 1.0
 			times.append(roundi(t))
 			if t > 90 or got < lot.goal: fail += 1

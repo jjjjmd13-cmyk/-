@@ -111,6 +111,12 @@ func _title() -> void:
 					_erase = i
 					_rebuild())
 	_button("new_run")
+	_text(GameText.t("practice_rules"), 22, UiKit.AMBER)
+	var rules := UiKit.row(_column)
+	for site in Catalog.stages():
+		if site.has("rule"):
+			var b := UiKit.button(rules, Catalog.text(site, "name"), func(): chosen.emit("practice_" + site.key))
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button("repro")
 	_text(GameText.t("repro_note"), 19, UiKit.DIM)
 	_sub("settings")
@@ -195,6 +201,9 @@ func _result() -> void:
 			_button("to_ending")
 		_button("to_office")
 	else:
+		if _data.goal > 0:
+			var passed: bool = r.sales >= _data.goal
+			_text(GameText.t("res_goal_ok" if passed else "res_goal_short") % [GameText.short(r.sales), GameText.short(_data.goal)], 32, UiKit.GOOD if passed else UiKit.BAD)
 		_text(GameText.t("res_money") % [r.sales, r.bid, r.profit, r.balance].map(GameText.won), 30, UiKit.AMBER)
 		_button("again")
 		_button("to_menu")

@@ -354,6 +354,16 @@ func hit(id: String, speed: float) -> void:
 	item_damaged.emit(id)
 
 
+## 젖은 물건의 상태를 조금씩 깎는다. 젖기 전 상태의 일정 비율 아래로는 내려가지 않는다.
+func soak(id: String, loss: float) -> void:
+	var it: Dictionary = items[id]
+	if phase != Phase.RUNNING or it.loc != Loc.WORLD:
+		return
+	if not it.has("dry"):
+		it.dry = it.condition
+	it.condition = minf(it.condition, maxf(it.dry * config.soak_floor, it.condition - loss))
+
+
 # --- 정산 ------------------------------------------------------------------
 
 ## 적재를 마친 물건을 창고로 넘길 형태로 돌려준다.

@@ -312,6 +312,11 @@ func _locked_door(id: String, pos: Vector3, yaw: float, width: float) -> void:
 	containers["door_" + id] = {kind = "door", seconds = 3.0, pos = pos, yaw = yaw, size = Vector3(width, 2.2, 0.12), clue = "clue_door"}
 
 
+## 현장 규칙이 배치와 같은 시드에서 갈라져 나온 무작위를 쓰게 한다.
+func seed_of() -> int:
+	return _rng.seed
+
+
 # --- 막힘 검사 ----------------------------------------------------------------
 
 ## 걸어가서 닿을 수 없는 물건 자리. 잠긴 문은 열 수 있으므로 통과로 본다.

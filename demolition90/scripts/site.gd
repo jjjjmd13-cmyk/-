@@ -23,6 +23,8 @@ var bodies := {}  # item id -> LootBody
 var containers := {}  # name -> StaticBody3D
 var stools: Array[RigidBody3D] = []
 var layout: SiteLayout
+## 특별 규칙이 없는 현장은 null
+var rule: SiteRule
 
 var _run: RunController
 var _fall: Array[Node3D] = []
@@ -57,6 +59,10 @@ func setup(run: RunController, p_layout: SiteLayout) -> void:
 				_spawn_placed(id)
 			RunController.Loc.CARGO:
 				_show_cargo(id)
+	rule = SiteRule.create(layout.site.get("rule", ""))
+	if rule:
+		add_child(rule)
+		rule.setup(run, self)
 	run.item_moved.connect(_on_item_moved)
 	run.container_opened.connect(_on_container_opened)
 	run.dismantled.connect(_on_dismantled)

@@ -54,3 +54,6 @@ x = pad((38, 45), t, L) * (.6 + .4 * sin(2 / beat / 2, t)) + 4 * sin(55, u) * np
 for i in range(64):
     n = [62, 65, 69, 65, 62, 65, 70, 65][i % 8]; v = t - i * L / 64; x += np.where(v >= 0, .9 * sin(440 * 2 ** ((n - 69) / 12), v) * np.exp(-np.maximum(v, 0) * 9), 0)
 save("music_run", x, .4)
+t = T(.55); save("crack", (band(noise(t), 700, 5000) * (np.exp(-t * 26) + .7 * np.exp(-np.maximum(0, t - .11) * 30) * (t > .11)) + 1.2 * low(noise(t), 260) * np.exp(-t * 12)), .7)
+t = T(1.1); save("shutter", band(noise(t), 900, 6500) * np.exp(-((t % .09) * 38)) * np.minimum(1, t * 12) * np.exp(-t * 1.6) + .25 * sin(190, t) * np.exp(-t * 7), .5)
+t = T(2.2); save("water", (band(noise(t), 500, 7000) * (.75 + .25 * sin(7, t)) + low(noise(t), 400)) * np.minimum(1, t * 9) * np.exp(-t * 1.3), .5)

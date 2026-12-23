@@ -20,6 +20,8 @@ var _last_second := -1
 var _collapse_left := -1.0
 var _broken_slot := -1
 var _bench: Benchmark
+## 규칙 현장을 연습 중이면 그 현장 이름
+var _practice_site := ""
 
 
 func _ready() -> void:
@@ -116,6 +118,9 @@ func _on_menu(action: String) -> void:
 			DirAccess.remove_absolute(Profile.path(int(action.right(1))) + ext)
 		show_title()
 		return
+	if action.begins_with("practice_"):
+		practice(action.trim_prefix("practice_"))
+		return
 	match action:
 		"start_over":
 			open_slot(_broken_slot, true)
@@ -124,7 +129,10 @@ func _on_menu(action: String) -> void:
 		"repro":
 			new_run(true)
 		"again", "restart":
-			new_run(mode == Mode.REPRO)
+			if _practice_site:
+				practice(_practice_site)
+			else:
+				new_run(mode == Mode.REPRO)
 		"to_menu":
 			show_title()
 		"resume":
@@ -148,6 +156,7 @@ func _on_menu(action: String) -> void:
 # --- 현장 시작 ----------------------------------------------------------------
 
 func new_run(repro := false) -> void:
+	_practice_site = ""
 	_build(LotGenerator.practice_lot(), config, config.practice_bid, "", repro)
 	mode = Mode.REPRO if repro else Mode.PRACTICE
 	if repro:
@@ -155,6 +164,16 @@ func new_run(repro := false) -> void:
 		player.rotation.y = PI + 0.45
 		player.camera.rotation.x = -0.1
 	_enter_site()
+
+
+## 규칙 현장 연습. 할 때마다 배치가 바뀌고, 본편과 같은 통과 목표를 보여 준다.
+func practice(key: String, seed_value := 0) -> void:
+	var lot := LotGenerator.make_stage(key, seed_value if seed_value else randi_range(1, 999_999), config, [])
+	_build(lot, config, lot.start_price)
+	_practice_site = key
+	mode = Mode.PRACTICE
+	_enter_site()
+	hud.goal = lot.goal
 
 
 func start_survey(lot: Dictionary) -> void:
@@ -190,6 +209,10 @@ func _build(lot: Dictionary, cfg: RunConfig, bid: int, run_id := "", repro := fa
 	player.setup(run, site)
 	player.position = Site.SPAWN
 	player.message.connect(hud.show_message)
+	if site.rule:
+		site.rule.player = player
+		site.rule.notice.connect(hud.show_message)
+		site.rule.sound.connect(sounds.play)
 	player.sound.connect(sounds.play)
 	run.stage_changed.connect(_on_stage)
 	run.container_opened.connect(func(_c, _i): sounds.play("open"))
@@ -294,6 +317,8 @@ func _physics_process(delta: float) -> void:
 		return
 	run.worker_queue = site.handoff_ids()
 	run.advance(delta)
+	if site.rule and run.phase == RunController.Phase.RUNNING:
+		site.rule.tick(delta)
 	if run.phase == RunController.Phase.RUNNING and run.stage >= 4 and run.display_seconds() != _last_second:
 		_last_second = run.display_seconds()
 		sounds.play("tick")
@@ -359,7 +384,7 @@ func _show_result() -> void:
 		return
 	_collapse_left = -1.0
 	sounds.stop_all()
-	menus.open("result", {run = run, career = mode == Mode.CAREER, profile = profile, low = _haul.low, high = _haul.high})
+	menus.open("result", {run = run, career = mode == Mode.CAREER, profile = profile, low = _haul.low, high = _haul.high, goal = hud.goal})
 	sounds.music("music_office")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

@@ -1,4 +1,4 @@
-# 철거까지 90초 (가제) — 출시 후보 시험판 1.0.0-rc2
+# 철거까지 90초 (가제) — 출시 후보 시험판 1.0.0-rc4
 
 경매로 건물의 "90초 반출권"을 사고, 차에 실은 것만 감정해 팔거나 전시하는 1인칭 PC 게임입니다.
 시작부터 결말, 그 뒤의 무한 경매까지 이어집니다. 같은 저장소의 크림슨 오스와는 별개인 Godot 프로젝트입니다.
@@ -24,6 +24,18 @@
 - 현장 도중 게임이 꺼지면 그때까지 실은 것만으로 정산하고 통과 여부를 정합니다.
 - 시작 화면의 연습과 14초 시험은 저장된 사업에 영향을 주지 않습니다.
 - 1.0.0-rc1 저장본은 돈, 물건, 장비를 유지한 채 첫 메인 현장부터 시작합니다. 결말을 본 저장본은 무한 경매를 이어 갑니다.
+
+### 특별 규칙이 있는 현장
+
+시작 화면의 "연습: 특별 규칙이 있는 현장"에서 바로 해 볼 수 있습니다. 할 때마다 배치가 바뀝니다.
+
+| 현장 | 규칙 |
+|---|---|
+| 시골집 | 큰 짐을 들고 지나간 마루가 꺼진다. 꺼진 곳은 큰 짐을 들고 못 지나가고, 맨몸으로도 느려진다. |
+| 편의점 | 남은 시간 75초부터 셔터가 내려온다. 약 46초부터 큰 짐은 들고 나갈 수 없다. 셔터 밑이나 열린 창으로 던질 수는 있다. |
+| 세탁소 | 68초부터 바닥에 물이 차고, 54·38·22초에 천장 배관이 차례로 터진다. 젖은 물건은 상태가 계속 떨어진다. |
+
+어떤 규칙도 빈손인 플레이어를 가두지 않습니다. 수치는 `data/run_config.tres`의 "현장 규칙", 현장 지정은 `data/sites.json`의 `rule`, 동작은 `scripts/rule_*.gd`에 있습니다.
 
 | 키 | 행동 | 키 | 행동 |
 |---|---|---|---|
@@ -63,6 +75,7 @@
 godot --headless --fixed-fps 60 --path demolition90 res://tests/p1_test.tscn   # T01~T07
 godot --headless --fixed-fps 60 --path demolition90 res://tests/p2_test.tscn   # 저장, 경매, 진행, 배치 (-- rules | sites | scene 으로 나눠 실행 가능)
 godot --headless --fixed-fps 60 --path demolition90 res://tests/p3_test.tscn   # 실제 화면 흐름
+godot --headless --fixed-fps 60 --path demolition90 res://tests/rules_test.tscn # 특별 규칙 3종
 godot --headless --fixed-fps 60 --path demolition90 res://tests/art_test.tscn  # 새 모델, 배치와 열림 동작
 godot --headless --path demolition90 res://tests/routes.tscn                   # 이동 거리까지 넣은 목표 달성 시간 추정
 godot --headless --path demolition90 res://tests/economy.tscn                  # 가상 플레이어 경제 점검
