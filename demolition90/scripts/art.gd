@@ -18,6 +18,28 @@ const MAPS := {
 }
 
 static var _mats := {}
+static var _kits := {}
+
+
+## 묶음 안의 각 모델은 단일 메시다. 원본 장면은 한 번만 풀고 인스턴스끼리 메시와 재질을 공유한다.
+static func piece(kit: String, id: String) -> MeshInstance3D:
+	if kit.is_empty():
+		return null
+	if not _kits.has(kit):
+		var meshes := {}
+		if has_part(kit):
+			var source := part(kit)
+			for node in source.find_children("*", "MeshInstance3D", true, false):
+				meshes[String(node.name)] = node.mesh
+			source.free()
+		_kits[kit] = meshes
+	var mesh: Mesh = _kits[kit].get(id)
+	if mesh == null:
+		return null
+	var view := MeshInstance3D.new()
+	view.name = id
+	view.mesh = mesh
+	return view
 
 
 static func has_part(name: String) -> bool:
@@ -125,6 +147,10 @@ static func shape(size: Vector3, pos := Vector3.ZERO) -> CollisionShape3D:
 static func item(def: ItemDef) -> Node3D:
 	if has_part(def.key):
 		return part(def.key)
+	for kit in ["Finds", "Curios", "Treasures"]:
+		var view := piece(kit, "loot_" + def.key)
+		if view != null:
+			return view
 	var root := Node3D.new()
 	var s := def.size
 	var c := def.color

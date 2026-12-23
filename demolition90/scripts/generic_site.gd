@@ -1,19 +1,70 @@
 class_name GenericSite
 extends Site
-## 은하오락실 외의 현장. SiteLayout의 구조에 EunhaArt의 재질을 입힌 도형으로 짓는다.
+## 시드별 벽과 물건 자리는 SiteLayout이 정한다. 장식에는 별도 충돌체가 없다.
+## 건물 묶음, 가구 묶음, 몰딩 색, 조명 색
+const FINISH := {
+	country_house = ["MainStreet", "Shops", "71402c", "ffdeac"],
+	store = ["MainStreet", "Shops", "115760", "e0f2ff"],
+	laundry = ["MainStreet", "Shops", "2e5866", "e0f2ff"],
+	diner = ["MainStreet", "Shops", "633926", "ffdeac"],
+	pcroom = ["MainStreet", "Shops", "242746", "9ec6ff"],
+	motel = ["City", "Shops", "472633", "ffdeac"],
+	school = ["City", "Shops", "5b3b26", "ffdeac"],
+	hospital = ["City", "Shops", "477b7e", "e0f2ff"],
+	department = ["City", "Shops", "3d474a", "e0f2ff"],
+	hotel = ["City", "Shops", "472c25", "ffdeac"],
+	casino = ["Grand", "Suites", "391e2a", "ffdeac"],
+	bank = ["Grand", "Suites", "363839", "e0f2ff"],
+	mansion = ["Grand", "Suites", "522e21", "ffdeac"],
+	museum = ["Grand", "Suites", "42312c", "ffdeac"],
+	cruise = ["Grand", "Suites", "2e3c52", "ffdeac"],
+	job_house = ["Jobs", "Suites", "865438", "ffdeac"],
+	job_storage = ["Jobs", "Suites", "3b4849", "e0f2ff"],
+	job_office = ["Jobs", "Suites", "3b464e", "e0f2ff"],
+	job_villa = ["Jobs", "Suites", "87604a", "ffdeac"],
+}
+
+var _finish: Array
+
+
+## 건물 장식은 현장 좌표로 제작했다. 붕괴할 때 원래 벽을 따라 움직이도록 붙인다.
+func _dress(parent: Node3D, section: String) -> bool:
+	var model := Art.piece(_finish[0], section + "_" + str(layout.site.key))
+	if model == null:
+		return false
+	model.position = -parent.position
+	parent.add_child(model)
+	return true
 
 
 func _build_building() -> void:
+	_finish = FINISH.get(layout.site.key, ["", "", "6e4a30", "ffe2bc"])
 	var d := layout.depth
 	var floor_box := _solid(Vector3(10, 0.2, d), Vector3(0, -0.1, -d / 2), Art.mat(layout.site.floor), false)
 	floor_box.name = "Floor"
+	_dress(floor_box, "floor")
+	var decorated := false
 	for w in layout.walls:
-		_solid(w.size, w.pos, _wall_mat(w.mat))
+		var wall := _solid(w.size, w.pos, _wall_mat(w.mat))
+		var p: Vector3 = w.pos
+		if is_equal_approx(p.z, 0.0) and p.y > 2.6:
+			_dress(wall, "entry")
+		elif is_equal_approx(p.z, -d) and w.size.x > 9.0:
+			_dress(wall, "office")
+		elif is_equal_approx(p.x, 5.0):
+			_dress(wall, "east")
+		elif is_equal_approx(p.x, -5.0) and is_equal_approx(p.y, 3.0):
+			_dress(wall, "west")
+		elif is_equal_approx(p.z, layout.back_z) and is_equal_approx(p.x, 1.8) and p.y > 2.2:
+			decorated = _dress(wall, "focus")
+		elif layout.site.template == "rooms" and is_equal_approx(p.x, 0.6) and is_zero_approx(p.z + w.size.z * 0.5):
+			_dress(wall, "rooms")
 	var pieces := 4
 	for i in pieces:
-		_solid(Vector3(10.2, 0.16, d / pieces), Vector3(0, H + 0.08, -d * (i + 0.5) / pieces), Art.mat("concrete"))
-	# 허리띠 몰딩과 걸레받이로 벽을 나눈다.
-	var trim := Art.mat("wood", "6e4a30")
+		var ceiling := _solid(Vector3(10.2, 0.16, d / pieces), Vector3(0, H + 0.08, -d * (i + 0.5) / pieces), Art.mat("concrete"))
+		if i == 1:
+			_dress(ceiling, "ceiling")
+	var trim := Art.mat("wood", _finish[2])
 	for w in layout.walls:
 		if w.mat == "wall" and w.pos.y - w.size.y / 2 < 0.05 and w.size.y > 1:
 			_fall.append(_deco(Vector3(w.size.x + 0.03, 0.12, w.size.z + 0.03), Vector3(w.pos.x, 0.06, w.pos.z), trim))
@@ -25,9 +76,11 @@ func _build_building() -> void:
 		tube.position = p + Vector3.DOWN * 0.35
 		add_child(tube)
 		_fall.append(tube)
-		_add_lamp(p + Vector3.DOWN * 0.52, 1.0, 5.6, Color(1, 0.86, 0.68) if layout.site.template != "hall" else Color(0.85, 0.92, 1))
-	_label(Catalog.text(layout.site, "name"), Vector3(1.8, 2.9, 0.13), 0, 96, Color(0.95, 0.85, 0.55))
-	_label("OFFICE" if GameText.locale == "en" else "관리실", Vector3(1.8, 2.42, layout.back_z + 0.13), 0, 40, Color(0.95, 0.9, 0.75))
+		_add_lamp(p + Vector3.DOWN * 0.52, 1.0, 5.6, Color(_finish[3]))
+	_label(Catalog.text(layout.site, "name"), Vector3(1.8, 2.99, 0.28), 0, 74, Color(0.95, 0.85, 0.55))
+	_label("OFFICE" if GameText.locale == "en" else "관리실", Vector3(1.8, 2.43, layout.back_z + 0.212), 0, 40, Color(0.95, 0.9, 0.75))
+	if decorated:
+		return
 	_fall.append(_deco(Vector3(0.75, 0.28, 0.03), Vector3(1.8, 2.42, layout.back_z + 0.1), Art.mat("dark")))
 	for x in [1.03, 2.57]:
 		for i in 11:
@@ -62,6 +115,14 @@ func _build_prop(p: Dictionary) -> void:
 	var s: Vector3 = p.size
 	var body := _hit_box(s, p.pos + Vector3.UP * s.y / 2, p.yaw)
 	_fall.append(body)
+	var view := Art.piece(_finish[1], "prop_%s_%s" % [layout.site.key, p.kind])
+	if view == null:
+		view = Art.piece("Furniture", "prop_" + str(p.kind))
+	if view != null:
+		view.position.y = -s.y / 2
+		body.add_child(view)
+		return
+	# 빠진 묶음이나 미등록 가구는 기존 대체 모델을 사용한다.
 	var root := Node3D.new()
 	root.position.y = -s.y / 2
 	body.add_child(root)

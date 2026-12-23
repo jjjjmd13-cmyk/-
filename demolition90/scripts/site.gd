@@ -199,11 +199,17 @@ func _build_containers() -> void:
 				var hinge := Node3D.new()
 				hinge.position = Vector3(-s.x / 2, 0, 0)
 				body.add_child(hinge)
-				hinge.add_child(Art.box(Vector3(s.x, s.y, 0.06), Art.mat("green"), Vector3(s.x / 2, s.y / 2, 0)))
-				hinge.add_child(Art.box(Vector3(s.x * 0.5, 0.5, 0.07), Art.mat("dark"), Vector3(s.x / 2, 1.6, 0)))
-				for z in [-0.06, 0.06]:
-					hinge.add_child(Art.ball(0.04, Art.mat("metal"), Vector3(s.x * 0.9, 1.0, z)))
-					hinge.add_child(Art.box(Vector3(0.12, 0.16, 0.03), Art.mat("yellow"), Vector3(s.x * 0.86, 1.18, z * 0.8)))
+				var leaf := _fixture("door")
+				if leaf != null:
+					leaf.position.x = s.x / 2
+					leaf.scale.x = s.x / 1.1
+					hinge.add_child(leaf)
+				else:
+					hinge.add_child(Art.box(Vector3(s.x, s.y, 0.06), Art.mat("green"), Vector3(s.x / 2, s.y / 2, 0)))
+					hinge.add_child(Art.box(Vector3(s.x * 0.5, 0.5, 0.07), Art.mat("dark"), Vector3(s.x / 2, 1.6, 0)))
+					for z in [-0.06, 0.06]:
+						hinge.add_child(Art.ball(0.04, Art.mat("metal"), Vector3(s.x * 0.9, 1.0, z)))
+						hinge.add_child(Art.box(Vector3(0.12, 0.16, 0.03), Art.mat("yellow"), Vector3(s.x * 0.86, 1.18, z * 0.8)))
 				_movers[id] = hinge
 				_col(body, "closed", s, Vector3(0, s.y / 2, 0))
 			"secret":
@@ -218,18 +224,38 @@ func _col(body: Node3D, part: String, size: Vector3, pos: Vector3) -> void:
 	body.add_child(col)
 
 
+## 장식은 각 여닫이의 로컬 원점을 사용한다. 판정과 트윈은 기존 부모에 남는다.
+func _fixture(kind: String) -> MeshInstance3D:
+	var style := "wood"
+	if layout.site.key in ["store", "laundry", "pcroom", "hospital", "bank", "job_storage", "job_office"]:
+		style = "steel"
+	elif layout.site.key in ["department", "hotel", "casino", "mansion", "museum", "cruise", "job_villa"]:
+		style = "luxe"
+	return Art.piece("Fixtures", kind + "_" + style)
+
+
 func _build_chest(id: String, body: Node3D, s: Vector3) -> void:
-	var wood := Art.mat("wood", "9c6b42")
-	body.add_child(Art.box(Vector3(s.x, 0.52, s.z), wood, Vector3(0, 0.26, 0)))
-	body.add_child(Art.box(Vector3(s.x + 0.04, 0.04, s.z + 0.04), Art.mat("wood"), Vector3(0, s.y - 0.02, 0)))
-	for x in [-0.5, 0.5]:
-		body.add_child(Art.box(Vector3(0.04, 0.3, s.z), wood, Vector3(x * (s.x - 0.04), 0.67, 0)))
-	body.add_child(Art.box(Vector3(s.x, 0.3, 0.03), wood, Vector3(0, 0.67, -s.z / 2 + 0.015)))
 	var drawer := Node3D.new()
 	body.add_child(drawer)
-	drawer.add_child(Art.box(Vector3(s.x - 0.1, 0.24, 0.03), Art.mat("wood", "b5814f"), Vector3(0, 0.68, s.z / 2)))
-	drawer.add_child(Art.box(Vector3(0.2, 0.03, 0.04), Art.mat("metal"), Vector3(0, 0.7, s.z / 2 + 0.03)))
-	body.add_child(Art.box(Vector3(s.x - 0.1, 0.2, 0.02), Art.mat("wood", "b5814f"), Vector3(0, 0.3, s.z / 2 + 0.005)))
+	var cabinet := _fixture("chest")
+	var front := _fixture("drawer")
+	if cabinet != null and front != null:
+		body.add_child(cabinet)
+		drawer.add_child(front)
+	else:
+		if cabinet != null:
+			cabinet.free()
+		if front != null:
+			front.free()
+		var wood := Art.mat("wood", "9c6b42")
+		body.add_child(Art.box(Vector3(s.x, 0.52, s.z), wood, Vector3(0, 0.26, 0)))
+		body.add_child(Art.box(Vector3(s.x + 0.04, 0.04, s.z + 0.04), Art.mat("wood"), Vector3(0, s.y - 0.02, 0)))
+		for x in [-0.5, 0.5]:
+			body.add_child(Art.box(Vector3(0.04, 0.3, s.z), wood, Vector3(x * (s.x - 0.04), 0.67, 0)))
+		body.add_child(Art.box(Vector3(s.x, 0.3, 0.03), wood, Vector3(0, 0.67, -s.z / 2 + 0.015)))
+		drawer.add_child(Art.box(Vector3(s.x - 0.1, 0.24, 0.03), Art.mat("wood", "b5814f"), Vector3(0, 0.68, s.z / 2)))
+		drawer.add_child(Art.box(Vector3(0.2, 0.03, 0.04), Art.mat("metal"), Vector3(0, 0.7, s.z / 2 + 0.03)))
+		body.add_child(Art.box(Vector3(s.x - 0.1, 0.2, 0.02), Art.mat("wood", "b5814f"), Vector3(0, 0.3, s.z / 2 + 0.005)))
 	_movers[id] = drawer
 	_col(body, "closed", s, Vector3(0, s.y / 2, 0))
 	_col(body, "base", Vector3(s.x, 0.55, s.z), Vector3(0, 0.275, 0))
@@ -249,6 +275,9 @@ func _build_niche(id: String, body: Node3D, s: Vector3) -> void:
 	panel.add_child(Art.box(Vector3(s.x - 0.02, s.y - 0.02, 0.03), wall, Vector3(0, s.y / 2, 0)))
 	for x in [-0.5, 0.5]:
 		panel.add_child(Art.box(Vector3(0.012, s.y, 0.034), Art.mat("black"), Vector3(x * (s.x - 0.02), s.y / 2, 0)))
+	var molding := _fixture("panel")
+	if molding != null:
+		panel.add_child(molding)
 	_movers[id] = panel
 	_col(body, "closed", s, Vector3(0, s.y / 2, 0))
 	_col(body, "back", Vector3(s.x, s.y, 0.06), Vector3(0, s.y / 2, -s.z / 2 + 0.03))

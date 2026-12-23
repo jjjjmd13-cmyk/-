@@ -41,7 +41,7 @@
 | 장비와 사업장 | `data/upgrades.json` |
 | 문구 | `scripts/game_text.gd` |
 | 소리 | `assets/audio/*.wav` 같은 이름으로 교체 |
-| 은하오락실과 물건 모델 | `EunhaArt/Parts/*.gltf` 같은 이름과 원점으로 교체 |
+| 현장·가구·반출품 모델 | [현장 19곳 미리보기와 모델 교체 방법](docs/PLACES.md) · `EunhaArt/Parts` |
 | 나머지 현장의 구조 / 겉모습 | `scripts/site_layout.gd` / `scripts/generic_site.gd` |
 
 ## 구조
@@ -58,6 +58,7 @@
 godot --headless --fixed-fps 60 --path demolition90 res://tests/p1_test.tscn   # T01~T07
 godot --headless --fixed-fps 60 --path demolition90 res://tests/p2_test.tscn   # 저장, 경매, 진행, 배치 (-- rules | sites | scene 으로 나눠 실행 가능)
 godot --headless --fixed-fps 60 --path demolition90 res://tests/p3_test.tscn   # 실제 화면 흐름
+godot --headless --fixed-fps 60 --path demolition90 res://tests/art_test.tscn  # 새 모델, 배치와 열림 동작
 godot --headless --path demolition90 res://tests/economy.tscn                  # 가상 플레이어 경제 점검
 godot --path demolition90 res://tests/capture.tscn -- 폴더
 godot --path demolition90 res://tests/capture_p2.tscn -- 폴더 office            # 또는 현장 이름들
@@ -69,7 +70,7 @@ headless의 `Parameter "m" is null` 메시지는 화면을 그리지 않는 실�
 
 - Windows 실제 PC에서의 실행과 프레임. 설정의 **성능 측정**이 평균과 하위 1%를 기록합니다.
 - 사람이 느끼는 난도와 재미. 가상 플레이어는 20~41회 반출로 결말에 닿았지만 실제 플레이를 대신하지 않습니다.
-- 은하오락실 외 15곳과 작은 의뢰 4종은 도형에 재질을 입힌 간단한 모습입니다. 전용 모델이 있는 곳은 은하오락실뿐입니다.
+- 새 현장 19곳은 Windows에서의 조명과 글자 가독성, 다양한 배치에서의 장식 겹침을 더 살펴봐야 합니다.
 - 소리는 합성한 임시음입니다.
 
 출시 전에 할 일은 [`docs/RELEASE.md`](docs/RELEASE.md)에 있습니다.
