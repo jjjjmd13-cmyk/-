@@ -1,6 +1,6 @@
 class_name Menus
 extends CanvasLayer
-## 시작·일시정지·결과 화면. 결과 화면은 확정된 결과를 표시만 한다.
+## 시작·설정·일시정지·결과 화면. 결과 화면은 확정된 결과를 표시만 한다.
 
 signal chosen(action: String)
 
@@ -8,11 +8,16 @@ var current := ""
 var _root := ColorRect.new()
 var _column: VBoxContainer
 var _data: Variant
+var _back := ""
+var _back_data: Variant
+var _waiting := ""
+var _erase := -1
 
 
 func _init() -> void:
 	layer = 10
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.theme = UiKit.theme()
 	add_child(_root)
 	hide()
 
@@ -20,6 +25,7 @@ func _init() -> void:
 func open(menu: String, data: Variant = null) -> void:
 	current = menu
 	_data = data
+	_waiting = ""
 	_rebuild()
 	show()
 
@@ -29,112 +35,208 @@ func close() -> void:
 	hide()
 
 
+func _open_sub(menu: String) -> void:
+	_back = current
+	_back_data = _data
+	open(menu)
+
+
 func _rebuild() -> void:
-	for c in _root.get_children():
-		c.queue_free()
-	_root.color = Color(0.06, 0.06, 0.07, 1.0 if current == "title" else 0.86)
+	UiKit.clear(_root)
+	_root.color = Color(0.06, 0.06, 0.07, 0.72 if current in ["title", "ending"] else 0.88)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(scroll)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(center)
-	_column = VBoxContainer.new()
-	_column.custom_minimum_size.x = 700
-	_column.add_theme_constant_override("separation", 12)
-	center.add_child(_column)
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
+	_column = UiKit.column(center, 10)
+	_column.custom_minimum_size.x = 860
 	match current:
 		"title":
 			_title()
 		"pause":
 			_text(GameText.t("paused"), 52)
 			_button("resume")
-			_button("restart")
+			for action in _data:
+				_button(action)
+			_sub("settings")
+		"settings":
+			_settings()
+		"keys":
+			_keys()
+		"credits":
+			_text(GameText.t("credits"), 44)
+			_text(GameText.t("credits_text"), 26)
+			_go_back()
+		"broken":
+			_text(GameText.t("broken_info") % ProjectSettings.globalize_path(Profile.path(_data)), 26, UiKit.BAD)
+			_button("start_over")
 			_button("to_menu")
-			_options()
+		"notice":
+			_text(_data, 26)
+			_button("to_menu")
 		"result":
 			_result()
-	for c in _column.get_children():
-		if c is Button:
-			c.grab_focus()
-			break
+		"ending":
+			var p: Profile = _data
+			_text(GameText.t("ending_title"), 64, UiKit.AMBER)
+			_text(GameText.t("ending_text") % [p.d.runs, GameText.short(p.d.total_sales), p.d.codex.size()], 28)
+			_button("ending_go")
+	UiKit.focus_first(_column)
 
 
 func _title() -> void:
-	var cfg: RunConfig = _data
-	_text(GameText.t("title"), 72, Color(1, 0.76, 0.2))
+	_text(GameText.t("title"), 76, UiKit.AMBER)
 	_text(GameText.t("subtitle"), 26)
-	_text(GameText.t("menu_info") % [GameText.won(cfg.start_cash), GameText.won(cfg.bid_price)], 26)
+	for i in 3:
+		var row := UiKit.row(_column)
+		var info: Dictionary = _data[i]
+		var text := GameText.t("slot_new") % (i + 1)
+		if info.state == "ok":
+			text = GameText.t("slot_go") % [i + 1, info.day, GameText.short(info.cash)]
+		elif info.state == "broken":
+			text = GameText.t("slot_broken") % (i + 1)
+		var b := UiKit.button(row, text, func(): chosen.emit("slot%d" % i))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if info.state == "ok":
+			UiKit.button(row, GameText.t("delete_sure" if _erase == i else "delete_slot"), func():
+				if _erase == i:
+					_erase = -1
+					chosen.emit("erase%d" % i)
+				else:
+					_erase = i
+					_rebuild())
 	_button("new_run")
 	_button("repro")
-	_text(GameText.t("repro_note"), 20, Color(0.7, 0.7, 0.7))
-	_options()
+	_text(GameText.t("repro_note"), 19, UiKit.DIM)
+	_sub("settings")
+	_sub("credits")
 	_button("quit")
 
 
-func _options() -> void:
-	_toggle(GameText.t("language"), func(): GameText.locale = "ko" if GameText.locale == "en" else "en")
-	_toggle(GameText.t("shake") % GameText.on_off(GameText.reduce_shake), func(): GameText.reduce_shake = not GameText.reduce_shake)
-	_toggle(GameText.t("flash") % GameText.on_off(GameText.reduce_flash), func(): GameText.reduce_flash = not GameText.reduce_flash)
-	_slider("sens", 0.02, 0.4, GameText.sensitivity, func(v): GameText.sensitivity = v)
-	_slider("vol", 0.0, 1.0, GameText.volume, func(v): GameText.volume = v)
+func _settings() -> void:
+	_text(GameText.t("settings"), 44)
+	_option(GameText.t("language"), func(): GameText.locale = "ko" if GameText.locale == "en" else "en")
+	_option(GameText.t("fullscreen") % GameText.on_off(Settings.fullscreen), func(): Settings.fullscreen = not Settings.fullscreen)
+	_option(GameText.t("quality") % GameText.t("quality_%d" % Settings.quality), func(): Settings.quality = (Settings.quality + 1) % 3)
+	_text(GameText.t("quality_note"), 18, UiKit.DIM)
+	_option(GameText.t("shake") % GameText.on_off(Settings.reduce_shake), func(): Settings.reduce_shake = not Settings.reduce_shake)
+	_option(GameText.t("flash") % GameText.on_off(Settings.reduce_flash), func(): Settings.reduce_flash = not Settings.reduce_flash)
+	_option(GameText.t("subtitles") % GameText.on_off(Settings.subtitles), func(): Settings.subtitles = not Settings.subtitles)
+	_slider("sens", 0.02, 0.4, Settings.sensitivity, func(v): Settings.sensitivity = v)
+	_slider("fov", 60, 95, Settings.fov, func(v): Settings.fov = v, 1.0)
+	_slider("vol_sfx", 0.0, 1.0, Settings.volume_sfx, func(v): Settings.volume_sfx = v)
+	_slider("vol_alert", 0.0, 1.0, Settings.volume_alert, func(v): Settings.volume_alert = v)
+	_slider("vol_music", 0.0, 1.0, Settings.volume_music, func(v): Settings.volume_music = v)
+	UiKit.button(_column, GameText.t("keys"), func(): _swap("keys"))
+	if _back == "title":
+		_button("benchmark")
+	_go_back()
+
+
+## 설정과 키 화면은 같은 '뒤로' 목적지를 나눠 쓴다.
+func _swap(menu: String) -> void:
+	current = menu
+	_waiting = ""
+	_rebuild()
+
+
+func _keys() -> void:
+	_text(GameText.t("keys"), 44)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 8)
+	_column.add_child(grid)
+	for action in InputSetup.KEYS:
+		var l := UiKit.label(grid, GameText.t("k_" + action))
+		l.custom_minimum_size.x = 170
+		var b := UiKit.button(grid, GameText.t("press_key") if _waiting == action else GameText.key(action), func():
+			_waiting = action
+			_rebuild())
+		b.custom_minimum_size.x = 240
+	UiKit.button(_column, GameText.t("keys_reset"), func():
+		InputSetup.reset()
+		Settings.save_file()
+		_rebuild())
+	UiKit.button(_column, GameText.t("back"), func(): _swap("settings"))
+
+
+func _input(event: InputEvent) -> void:
+	if _waiting and event is InputEventKey and event.pressed:
+		InputSetup.rebind(_waiting, event.physical_keycode if event.physical_keycode else event.keycode)
+		Settings.save_file()
+		_waiting = ""
+		get_viewport().set_input_as_handled()
+		_rebuild()
 
 
 func _result() -> void:
-	var run: RunController = _data
+	var run: RunController = _data.run
 	var r := run.result
 	var ok: bool = r.reason == "leave"
-	_text(GameText.t("res_leave") % ("%.2f" % r.remaining) if ok else GameText.t("res_timeout"), 40, Color(0.6, 0.9, 0.6) if ok else Color(1, 0.4, 0.3))
-	_text("%s\n%s" % [GameText.t("res_secured"), _names(run, r.secured)], 26)
-	_text("%s\n%s" % [GameText.t("res_lost"), _names(run, r.lost)], 26, Color(0.8, 0.6, 0.55))
-	_text(GameText.t("res_money") % [r.sales, r.bid, r.profit, r.balance].map(GameText.won), 30, Color(1, 0.85, 0.5))
-	_button("again")
-	_button("to_menu")
+	var head := GameText.t("res_" + r.reason)
+	_text(head % ("%.2f" % r.remaining) if ok else head, 40, UiKit.GOOD if ok else UiKit.BAD)
+	_text("%s\n%s" % [GameText.t("res_secured"), _names(run, r.secured, _data.career)], 25)
+	_text("%s\n%s" % [GameText.t("res_lost"), _names(run, r.lost, _data.career)], 25, Color(0.85, 0.62, 0.56))
+	if _data.career:
+		_text(GameText.t("res_career") % [GameText.short(r.bid), GameText.short(_data.low), GameText.short(_data.high)], 28, UiKit.AMBER)
+		_button("to_office")
+	else:
+		_text(GameText.t("res_money") % [r.sales, r.bid, r.profit, r.balance].map(GameText.won), 30, UiKit.AMBER)
+		_button("again")
+		_button("to_menu")
 
 
-func _names(run: RunController, ids: Array) -> String:
+func _names(run: RunController, ids: Array, career: bool) -> String:
 	if ids.is_empty():
 		return GameText.t("none")
-	return ",  ".join(ids.map(func(id): return "%s %s" % [run.items[id].def.display_name(), GameText.won(run.items[id].value)]))
+	return ",  ".join(ids.map(func(id): return run.items[id].def.display_name() + ("" if career else " " + GameText.won(run.worth(id)))))
 
 
 func _text(text: String, font_size: int, color := Color.WHITE) -> void:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = 900
-	label.add_theme_font_size_override("font_size", font_size)
-	label.modulate = color
-	_column.add_child(label)
+	UiKit.label(_column, text, font_size, color, true)
 
 
 func _button(action: String) -> void:
-	_toggle(GameText.t(action), func(): chosen.emit(action), false)
+	UiKit.button(_column, GameText.t(action), func(): chosen.emit(action))
 
 
-func _toggle(text: String, callback: Callable, refresh := true) -> void:
-	var button := Button.new()
-	button.text = text
-	button.add_theme_font_size_override("font_size", 28 if not refresh else 22)
-	button.pressed.connect(func():
-		callback.call()
-		if refresh:
-			_rebuild())
-	_column.add_child(button)
+func _sub(menu: String) -> void:
+	UiKit.button(_column, GameText.t(menu), func(): _open_sub(menu))
 
 
-func _slider(key: String, low: float, high: float, value: float, callback: Callable) -> void:
-	var row := HBoxContainer.new()
-	var label := Label.new()
-	label.text = GameText.t(key)
-	label.custom_minimum_size.x = 300
-	label.add_theme_font_size_override("font_size", 22)
-	row.add_child(label)
+func _go_back() -> void:
+	UiKit.button(_column, GameText.t("back"), func(): open(_back, _back_data))
+
+
+func _changed() -> void:
+	Settings.apply(get_viewport())
+	Settings.save_file()
+
+
+func _option(text: String, change: Callable) -> void:
+	UiKit.button(_column, text, func():
+		change.call()
+		_changed()
+		_rebuild())
+
+
+func _slider(key: String, low: float, high: float, value: float, change: Callable, step := 0.01) -> void:
+	var row := UiKit.row(_column)
+	var label := UiKit.label(row, GameText.t(key))
+	label.custom_minimum_size.x = 260
+	label.size_flags_horizontal = Control.SIZE_FILL
 	var slider := HSlider.new()
 	slider.min_value = low
 	slider.max_value = high
-	slider.step = 0.01
+	slider.step = step
 	slider.value = value
+	slider.custom_minimum_size.y = 34
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.value_changed.connect(callback)
+	slider.value_changed.connect(func(v):
+		change.call(v)
+		_changed())
 	row.add_child(slider)
-	_column.add_child(row)

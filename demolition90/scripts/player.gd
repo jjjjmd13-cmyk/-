@@ -4,12 +4,15 @@ extends CharacterBody3D
 
 signal message(text: String)
 signal sound(name: String)
+signal survey_done
 
 const STAND := 1.75
 const CROUCH := 1.05
 
 var run: RunController
-var site: ArcadeSite
+var site: Site
+## 답사 중에는 시간이 흐르지 않고 보기만 한다.
+var survey := false
 var camera := Camera3D.new()
 var flashlight := SpotLight3D.new()
 ## 비어 있거나 { kind = "item"/"open"/"van", id, node }
@@ -21,65 +24,62 @@ var _capsule := CapsuleShape3D.new()
 var _view := Node3D.new()
 var _tools := {}
 var _tool := 1
-var _held_mesh: MeshInstance3D
+var _held: Node3D
 var _outlined: Array[MeshInstance3D] = []
-var _outline := StandardMaterial3D.new()
+var _outline_node: Node = null
+var _outline := _outline_mat(Color(1, 0.72, 0.1), 0.007)
+var _gleam := _outline_mat(Color(1, 0.9, 0.25), 0.012)
 ## 한 번 누를 때 작업 하나만 시작한다.
 var _press_used := false
 var _leave_used := false
+var _throw_used := false
 var _step := 0.0
+var _work := 0.0
+var _swing := 0.0
 
 
-func setup(p_run: RunController, p_site: ArcadeSite) -> void:
+static func _outline_mat(color: Color, width: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = color
+	m.cull_mode = BaseMaterial3D.CULL_FRONT
+	m.grow = true
+	m.grow_amount = width
+	return m
+
+
+func setup(p_run: RunController, p_site: Site) -> void:
 	run = p_run
 	site = p_site
-	collision_layer = 8
-	collision_mask = ArcadeSite.L_WORLD | ArcadeSite.L_PROP
+	collision_layer = Site.L_PLAYER
+	collision_mask = Site.L_WORLD | Site.L_PROP
 	_capsule.radius = 0.28
 	_capsule.height = STAND
 	_shape.shape = _capsule
 	_shape.position.y = STAND / 2
 	add_child(_shape)
 	camera.position.y = 1.62
-	camera.fov = 70
 	camera.near = 0.03
 	add_child(camera)
 	camera.make_current()
-	flashlight.spot_range = 14
-	flashlight.spot_angle = 26
-	flashlight.light_energy = 2.5
+	var strong := run.config.light_level >= 1
+	flashlight.spot_range = 20 if strong else 14
+	flashlight.spot_angle = 38 if strong else 27
+	flashlight.light_energy = 5.0 if strong else 2.5
 	flashlight.light_color = Color(1, 0.94, 0.8)
-	flashlight.position = Vector3(0.25, -0.2, -0.2)
+	flashlight.position = Vector3(0.25, -0.2, -0.3)
+	flashlight.shadow_enabled = Settings.quality >= 2
 	camera.add_child(flashlight)
-	_build_view()
-	_outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_outline.albedo_color = Color(1, 0.72, 0.1)
-	_outline.cull_mode = BaseMaterial3D.CULL_FRONT
-	_outline.grow = true
-	_outline.grow_amount = 0.008
-	run.item_moved.connect(_on_item_moved)
-
-
-func _build_view() -> void:
 	camera.add_child(_view)
 	_view.position = Vector3(0.3, -0.27, -0.5)
-	var glove := StandardMaterial3D.new()
-	glove.albedo_color = Color(0.25, 0.24, 0.23)
-	var sleeve := StandardMaterial3D.new()
-	sleeve.albedo_color = Color(0.6, 0.42, 0.14)
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.08, 0.08, 0.09)
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.45, 0.28, 0.15)
-	_view.add_child(ArcadeSite._offset(ArcadeSite._mesh(Vector3(0.1, 0.09, 0.12), glove), Vector3(0, 0, 0.05)))
-	_view.add_child(ArcadeSite._offset(ArcadeSite._mesh(Vector3(0.13, 0.12, 0.25), sleeve), Vector3(0.02, -0.03, 0.23)))
-	_tools[1] = ArcadeSite._offset(ArcadeSite._mesh(Vector3(0.055, 0.055, 0.24), dark), Vector3(-0.01, 0.05, -0.05))
-	_tools[2] = ArcadeSite._offset(ArcadeSite._mesh(Vector3(0.03, 0.34, 0.03), wood), Vector3(0, 0.15, 0))
-	_tools[2].add_child(ArcadeSite._offset(ArcadeSite._mesh(Vector3(0.06, 0.06, 0.16), dark), Vector3(0, 0.17, 0)))
-	_tools[3] = Node3D.new()
+	_tools = {1: Art.part("FP_Flashlight"), 2: Art.part("FP_Hammer"), 3: Node3D.new()}
 	for t in _tools.values():
 		_view.add_child(t)
+		for m in t.find_children("*", "MeshInstance3D", true, false):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_select_tool(1)
+	run.item_moved.connect(_on_item_moved)
+	run.dismantled.connect(func(_a, _b): _clear_target())
 
 
 func _select_tool(n: int) -> void:
@@ -88,9 +88,13 @@ func _select_tool(n: int) -> void:
 		_tools[k].visible = k == n
 
 
+func _active() -> bool:
+	return run.phase == RunController.Phase.RUNNING or survey
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and run.phase == RunController.Phase.RUNNING:
-		look(-event.relative.x * GameText.sensitivity, -event.relative.y * GameText.sensitivity)
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and _active():
+		look(-event.relative.x * Settings.sensitivity, -event.relative.y * Settings.sensitivity)
 
 
 func look(yaw_deg: float, pitch_deg: float) -> void:
@@ -99,18 +103,26 @@ func look(yaw_deg: float, pitch_deg: float) -> void:
 
 
 func _process(delta: float) -> void:
+	camera.fov = Settings.fov
 	shake = maxf(0.0, shake - delta * 0.7)
-	var amount := 0.0 if GameText.reduce_shake else shake * 0.05
+	var amount := 0.0 if Settings.reduce_shake else shake * 0.05
 	camera.h_offset = randf_range(-amount, amount)
 	camera.v_offset = randf_range(-amount, amount)
+	var working: bool = run.hold and run.hold.kind in ["open", "dismantle"]
+	_swing = lerpf(_swing, 1.0 if working else 0.0, minf(1, delta * 10))
+	var sway := sin(_step * TAU / 1.5) * 0.006
+	_view.position = Vector3(0.3 + sway, -0.27 + absf(sway) - _swing * 0.02, -0.5 - _swing * 0.05 * (1 + sin(_work * 24)))
 
 
 func _physics_process(delta: float) -> void:
-	if run.phase != RunController.Phase.RUNNING:
+	if not _active():
 		return
 	_move(delta)
 	_find_target()
-	_interact()
+	if survey:
+		_survey_interact()
+	else:
+		_interact(delta)
 
 
 func _move(delta: float) -> void:
@@ -149,7 +161,7 @@ func _update_crouch() -> bool:
 	var want := Input.is_action_pressed("crouch")
 	var low := _capsule.height < STAND - 0.01
 	if low and not want:
-		var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.UP * (STAND + 0.05), ArcadeSite.L_WORLD)
+		var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.UP * (STAND + 0.05), Site.L_WORLD)
 		want = not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 	_capsule.height = CROUCH if want else STAND
 	_shape.position.y = _capsule.height / 2
@@ -162,7 +174,7 @@ func _find_target() -> void:
 	var from := camera.global_position
 	var to := from - camera.global_basis.z * run.config.reach
 	# 벽·가구까지 함께 검사하므로 가려진 대상은 잡히지 않는다.
-	var ray := PhysicsRayQueryParameters3D.create(from, to, ArcadeSite.L_WORLD | ArcadeSite.L_PROP | ArcadeSite.L_LOOT, [get_rid()])
+	var ray := PhysicsRayQueryParameters3D.create(from, to, Site.L_WORLD | Site.L_PROP | Site.L_LOOT, [get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	if hit:
 		if hit.collider is LootBody:
@@ -184,13 +196,13 @@ func _nearby_item(from: Vector3, point: Vector3) -> Dictionary:
 	ball.radius = 0.14
 	query.shape = ball
 	query.transform.origin = point
-	query.collision_mask = ArcadeSite.L_LOOT
+	query.collision_mask = Site.L_LOOT
 	var best := {}
 	var best_distance := INF
 	for found in space.intersect_shape(query, 8):
 		var body := found.collider as LootBody
 		var distance := body.global_position.distance_to(point)
-		var ray := PhysicsRayQueryParameters3D.create(from, body.global_position, ArcadeSite.L_WORLD | ArcadeSite.L_PROP | ArcadeSite.L_LOOT, [get_rid()])
+		var ray := PhysicsRayQueryParameters3D.create(from, body.global_position, Site.L_WORLD | Site.L_PROP | Site.L_LOOT, [get_rid()])
 		var seen := space.intersect_ray(ray)
 		if distance < best_distance and seen and seen.collider == body:
 			best = {kind = "item", id = body.item_id, node = body}
@@ -198,33 +210,69 @@ func _nearby_item(from: Vector3, point: Vector3) -> Dictionary:
 	return best
 
 
+## 대상이 바뀔 때만 윤곽을 다시 만든다.
 func _update_outline() -> void:
+	var node: Node = target.node if target else null
+	if node == _outline_node and is_instance_valid(_outline_node):
+		return
 	for m in _outlined:
 		if is_instance_valid(m):
 			m.material_overlay = null
 	_outlined.clear()
-	if target and target.node:
-		for m in target.node.find_children("*", "MeshInstance3D", true, false):
-			m.material_overlay = _outline
+	_outline_node = node
+	if node:
+		var mat := _gleam if node is LootBody and node.gleam else _outline
+		for m in node.find_children("*", "MeshInstance3D", true, false):
+			m.material_overlay = mat
 			_outlined.append(m)
 
 
-func _interact() -> void:
+func _clear_target() -> void:
+	target = {}  # 사라진 물체를 화면 표시가 참조하지 않게 한다.
+	_update_outline()
+
+
+func _survey_interact() -> void:
 	var e := Input.is_action_pressed("interact")
 	var r := Input.is_action_pressed("leave")
+	if e and not _press_used and target:
+		match target.kind:
+			"open":
+				message.emit(GameText.t(run.containers[target.id].clue))
+			"item":
+				var def: ItemDef = run.items[target.id].def
+				message.emit(GameText.t("clue_item") % [def.display_name(), GameText.t("look_%d" % clampi(int(run.items[target.id].condition * 4), 0, 3))])
+			"van":
+				message.emit(GameText.t("survey_only"))
+	_press_used = e
+	if r and not _leave_used:
+		survey_done.emit()
+	_leave_used = r
+
+
+func _interact(delta: float) -> void:
+	var e := Input.is_action_pressed("interact")
+	var r := Input.is_action_pressed("leave")
+	var lmb := Input.is_action_pressed("throw")
 	_press_used = _press_used and e
 	_leave_used = _leave_used and r
+	_throw_used = _throw_used and lmb
 
 	if run.hold:
 		var ok := false
 		match run.hold.kind:
 			"open":
 				ok = e and target.get("kind") == "open" and target.id == run.hold.target
+			"dismantle":
+				ok = lmb and target.get("kind") == "item" and target.id == run.hold.target
 			"load":
 				ok = e and site.in_van_zone(global_position)
 			"leave":
 				ok = r and site.in_van_zone(global_position)
 		if ok:
+			_work += delta
+			if run.hold.kind in ["open", "dismantle"] and fmod(_work, 0.5) < delta:
+				sound.emit("work")
 			return
 		run.cancel_hold()
 
@@ -249,8 +297,12 @@ func _interact() -> void:
 			_refuse("not_at_van")
 	elif Input.is_action_just_pressed("drop"):
 		_release(run.next_drop(), 0.0)
-	elif Input.is_action_just_pressed("throw"):
-		_release(run.hands_item(), run.config.throw_speed)
+	elif lmb and not _throw_used:
+		_throw_used = true
+		if run.hands_item():
+			_release(run.hands_item(), run.config.throw_speed)
+		elif target.get("kind") == "item" and run.items[target.id].def.parts:
+			_begin("dismantle", target.id)
 
 	if Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
@@ -260,7 +312,11 @@ func _interact() -> void:
 				_refuse("hands_full")
 			else:
 				_select_tool(n)
-				message.emit(GameText.t("tool_%d" % n))
+
+
+## 금고를 연 뒤 E를 계속 누른 채 새 물건을 보고 있으면 true. HUD가 다시 누르라고 알려 준다.
+func needs_repress() -> bool:
+	return _press_used and run.hold.is_empty() and target.get("kind") == "item" and target.node.gleam
 
 
 func _begin(kind: String, id := "") -> void:
@@ -268,6 +324,8 @@ func _begin(kind: String, id := "") -> void:
 	if reason:
 		_refuse(reason)
 	else:
+		if kind in ["open", "dismantle"] and run.containers.get(id, {}).get("kind") != "drawer":
+			_select_tool(2 if run.containers.get(id, {}).get("kind") != "safe" else _tool)
 		run.begin_hold(kind, id)
 
 
@@ -291,29 +349,31 @@ func _release(id: String, speed: float) -> void:
 	var box := BoxShape3D.new()
 	box.size = def.size
 	query.shape = box
-	query.collision_mask = ArcadeSite.L_WORLD | ArcadeSite.L_LOOT
+	query.collision_mask = Site.L_WORLD | Site.L_LOOT
 	for distance in [0.9, 0.65, 0.4]:
 		var at: Vector3 = from + forward * distance
 		query.transform = Transform3D(basis_flat, at)
-		var ray := PhysicsRayQueryParameters3D.create(from, at, ArcadeSite.L_WORLD)
+		var ray := PhysicsRayQueryParameters3D.create(from, at, Site.L_WORLD)
 		if space.intersect_shape(query, 1).is_empty() and space.intersect_ray(ray).is_empty():
 			if run.drop(id):
 				var body := site.spawn_item(id, query.transform)
 				body.linear_velocity = forward * speed + (Vector3.UP * 1.5 if speed > 0 else Vector3.ZERO)
+				if speed > 0:
+					body.arm()
 				sound.emit("throw" if speed > 0 else "drop")
 			return
 	_refuse("no_space")
 
 
 func _on_item_moved(_id: String, _from: RunController.Loc, _to: RunController.Loc) -> void:
-	target = {}  # 사라진 물체를 화면 표시가 참조하지 않게 한다.
-	_update_outline()
+	_clear_target()
 	var id := run.hands_item()
-	if _held_mesh:
-		_held_mesh.queue_free()
-		_held_mesh = null
+	if _held:
+		_held.queue_free()
+		_held = null
 	_view.visible = id == ""
 	if id:
-		_held_mesh = LootBody.make_mesh(run.items[id].def)
-		_held_mesh.position = Vector3(0, -0.8, -1.0)
-		camera.add_child(_held_mesh)
+		var def: ItemDef = run.items[id].def
+		_held = Art.item(def)
+		_held.position = Vector3(0, -0.5 - def.size.y / 2, -0.7 - def.size.z / 2)
+		camera.add_child(_held)

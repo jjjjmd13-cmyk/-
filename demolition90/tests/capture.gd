@@ -66,7 +66,7 @@ func at(seconds: float, pos: Vector3, look: Vector3) -> void:
 
 
 func shot(file: String) -> void:
-	for i in 6:
+	for i in 3:
 		await get_tree().physics_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out.path_join(file + ".png"))

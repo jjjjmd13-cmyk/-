@@ -1,0 +1,402 @@
+[
+ {
+  "key": "country_house",
+  "name_ko": "시골집",
+  "name_en": "Country house",
+  "tier": 1,
+  "start_price": 200000,
+  "template": "house",
+  "depth": 11,
+  "wall": "c9b48f",
+  "floor": "wood",
+  "props": [
+   "table",
+   "shelf",
+   "bed",
+   "chest"
+  ],
+  "pools": [
+   "home"
+  ],
+  "history_ko": "할머니가 60년을 산 집. 자식들은 짐을 확인하지 않고 떠났다.",
+  "history_en": "Sixty years of one family. The children left without checking the rooms.",
+  "clue_ko": "장롱 바닥, 벽지의 이음새",
+  "clue_en": "Wardrobe floors, wallpaper seams",
+  "range_hidden": false
+ },
+ {
+  "key": "store",
+  "name_ko": "편의점",
+  "name_en": "Convenience store",
+  "tier": 1,
+  "start_price": 250000,
+  "template": "hall",
+  "depth": 11,
+  "wall": "dfe3e0",
+  "floor": "tile",
+  "props": [
+   "rack",
+   "rack",
+   "shelf",
+   "counter"
+  ],
+  "pools": [
+   "store",
+   "toy"
+  ],
+  "history_ko": "본사와 다툰 점주가 하룻밤 사이에 문을 닫았다.",
+  "history_en": "Closed overnight after a dispute with head office.",
+  "clue_ko": "점장실 금고, 카운터 아래",
+  "clue_en": "The manager's safe, under the counter",
+  "range_hidden": false
+ },
+ {
+  "key": "laundry",
+  "name_ko": "세탁소",
+  "name_en": "Laundry",
+  "tier": 1,
+  "start_price": 300000,
+  "template": "hall",
+  "depth": 12,
+  "wall": "b8ccd1",
+  "floor": "tile",
+  "props": [
+   "washer",
+   "washer",
+   "rack",
+   "table"
+  ],
+  "pools": [
+   "cloth"
+  ],
+  "history_ko": "찾아가지 않은 옷이 30년치 쌓여 있다.",
+  "history_en": "Thirty years of clothes nobody collected.",
+  "clue_ko": "주인 없는 명품 옷, 세탁기 모터",
+  "clue_en": "Unclaimed designer clothes, washer motors",
+  "range_hidden": false
+ },
+ {
+  "key": "diner",
+  "name_ko": "작은 식당",
+  "name_en": "Small diner",
+  "tier": 1,
+  "start_price": 350000,
+  "template": "hall",
+  "depth": 11,
+  "wall": "d6b98c",
+  "floor": "tile",
+  "props": [
+   "table",
+   "table",
+   "shelf",
+   "counter"
+  ],
+  "pools": [
+   "food"
+  ],
+  "history_ko": "줄 서던 맛집. 주인은 비법을 남기고 사라졌다.",
+  "history_en": "A diner with queues. The owner vanished and left the recipe.",
+  "clue_ko": "주방 서랍, 안쪽 방",
+  "clue_en": "Kitchen drawers, the back room",
+  "range_hidden": false
+ },
+ {
+  "key": "pcroom",
+  "name_ko": "폐업한 PC방",
+  "name_en": "Closed PC café",
+  "tier": 1,
+  "start_price": 500000,
+  "template": "hall",
+  "depth": 13,
+  "wall": "3d4359",
+  "floor": "dark",
+  "props": [
+   "pcdesk",
+   "pcdesk",
+   "pcdesk",
+   "rack"
+  ],
+  "pools": [
+   "tech"
+  ],
+  "history_ko": "전기 요금을 못 내 닫았다. 본체는 그대로다.",
+  "history_en": "Shut over unpaid power bills. The machines are still here.",
+  "clue_ko": "본체 부품, 관리실",
+  "clue_en": "PC parts, the admin room",
+  "range_hidden": false
+ },
+ {
+  "key": "arcade",
+  "name_ko": "은하오락실",
+  "name_en": "Galaxy Arcade",
+  "tier": 1,
+  "start_price": 700000,
+  "template": "arcade",
+  "depth": 12,
+  "wall": "",
+  "floor": "",
+  "props": [],
+  "pools": [
+   "arcade"
+  ],
+  "history_ko": "1988년 개업. 전국 대회가 열렸던 동네 오락실.",
+  "history_en": "Opened 1988. It once hosted the national tournament.",
+  "clue_ko": "대회 스티커, 간판, 금고",
+  "clue_en": "Tournament sticker, neon sign, safe",
+  "range_hidden": false
+ },
+ {
+  "key": "motel",
+  "name_ko": "모텔",
+  "name_en": "Motel",
+  "tier": 2,
+  "start_price": 1500000,
+  "template": "rooms",
+  "depth": 14,
+  "wall": "b58a7d",
+  "floor": "carpet",
+  "props": [
+   "bed",
+   "tv",
+   "chest",
+   "table"
+  ],
+  "pools": [
+   "guest",
+   "jewel"
+  ],
+  "history_ko": "투숙객이 두고 간 물건을 주인은 한 번도 버리지 않았다.",
+  "history_en": "The owner never threw away what guests left behind.",
+  "clue_ko": "객실 서랍, 잠긴 방",
+  "clue_en": "Room drawers, the locked room",
+  "range_hidden": false
+ },
+ {
+  "key": "school",
+  "name_ko": "폐교",
+  "name_en": "Abandoned school",
+  "tier": 2,
+  "start_price": 3000000,
+  "template": "rooms",
+  "depth": 15,
+  "wall": "c7cfa6",
+  "floor": "wood",
+  "props": [
+   "desk",
+   "desk",
+   "shelf",
+   "chest"
+  ],
+  "pools": [
+   "school"
+  ],
+  "history_ko": "졸업생 셋을 끝으로 문을 닫은 분교.",
+  "history_en": "Closed after its last three graduates.",
+  "clue_ko": "교무실, 오래된 진열장",
+  "clue_en": "Staff room, the old display case",
+  "range_hidden": true
+ },
+ {
+  "key": "hospital",
+  "name_ko": "폐병원",
+  "name_en": "Closed hospital",
+  "tier": 2,
+  "start_price": 5000000,
+  "template": "rooms",
+  "depth": 15,
+  "wall": "c4d6d1",
+  "floor": "tile",
+  "props": [
+   "bed",
+   "case",
+   "shelf",
+   "chest"
+  ],
+  "pools": [
+   "medical"
+  ],
+  "history_ko": "의료 장비 업체도 회수를 포기했다.",
+  "history_en": "Even the equipment lessor gave up.",
+  "clue_ko": "수술실 장비, 원장실",
+  "clue_en": "Operating room, director's office",
+  "range_hidden": true
+ },
+ {
+  "key": "department",
+  "name_ko": "백화점",
+  "name_en": "Department store",
+  "tier": 3,
+  "start_price": 12000000,
+  "template": "hall",
+  "depth": 16,
+  "wall": "e0d8cc",
+  "floor": "marble",
+  "props": [
+   "case",
+   "case",
+   "rack",
+   "case"
+  ],
+  "pools": [
+   "luxury"
+  ],
+  "history_ko": "재개발로 철거되는 본점 명품관.",
+  "history_en": "The flagship luxury floor, making way for redevelopment.",
+  "clue_ko": "진열장, 직원용 금고",
+  "clue_en": "Display cases, the staff safe",
+  "range_hidden": true
+ },
+ {
+  "key": "hotel",
+  "name_ko": "폐업 호텔",
+  "name_en": "Closed hotel",
+  "tier": 3,
+  "start_price": 20000000,
+  "template": "rooms",
+  "depth": 16,
+  "wall": "9c7f5c",
+  "floor": "carpet",
+  "props": [
+   "bed",
+   "sofa",
+   "case",
+   "chest"
+  ],
+  "pools": [
+   "hotel",
+   "luxury"
+  ],
+  "history_ko": "마지막 투숙객은 스위트룸에서 나온 적이 없다고 한다.",
+  "history_en": "They say the last guest never left the suite.",
+  "clue_ko": "스위트룸, 보관함",
+  "clue_en": "The suite, the deposit boxes",
+  "range_hidden": true
+ },
+ {
+  "key": "casino",
+  "name_ko": "카지노",
+  "name_en": "Casino",
+  "tier": 3,
+  "start_price": 30000000,
+  "template": "hall",
+  "depth": 16,
+  "wall": "5c1f2b",
+  "floor": "carpet",
+  "props": [
+   "gtable",
+   "slots",
+   "gtable",
+   "slots"
+  ],
+  "pools": [
+   "casino",
+   "jewel"
+  ],
+  "history_ko": "단속 전날 밤 불이 꺼졌다.",
+  "history_en": "The lights went out the night before the raid.",
+  "clue_ko": "환전소, 벽 뒤",
+  "clue_en": "The cashier's cage, behind the walls",
+  "range_hidden": true
+ },
+ {
+  "key": "bank",
+  "name_ko": "은행",
+  "name_en": "Bank",
+  "tier": 3,
+  "start_price": 50000000,
+  "template": "hall",
+  "depth": 16,
+  "wall": "b3b8b0",
+  "floor": "marble",
+  "props": [
+   "counter",
+   "shelf",
+   "case",
+   "shelf"
+  ],
+  "pools": [
+   "bank"
+  ],
+  "history_ko": "합병으로 문 닫은 지점. 금고 목록에 빈칸이 있다.",
+  "history_en": "A branch closed by merger. The vault list has blanks.",
+  "clue_ko": "비밀 금고, 대여 금고",
+  "clue_en": "The hidden vault, deposit boxes",
+  "range_hidden": true
+ },
+ {
+  "key": "mansion",
+  "name_ko": "수집가의 대저택",
+  "name_en": "Collector's mansion",
+  "tier": 4,
+  "start_price": 100000000,
+  "template": "house",
+  "depth": 17,
+  "wall": "6b3a2e",
+  "floor": "wood",
+  "props": [
+   "bookshelf",
+   "sofa",
+   "pedestal",
+   "case"
+  ],
+  "pools": [
+   "mansion",
+   "library"
+  ],
+  "history_ko": "상속인이 없는 수집가의 서재 구역.",
+  "history_en": "The library wing of a collector with no heirs.",
+  "clue_ko": "서재, 숨겨진 전시실",
+  "clue_en": "The study, a hidden gallery",
+  "range_hidden": true
+ },
+ {
+  "key": "museum",
+  "name_ko": "사설 박물관",
+  "name_en": "Private museum",
+  "tier": 4,
+  "start_price": 150000000,
+  "template": "hall",
+  "depth": 17,
+  "wall": "d9d4c7",
+  "floor": "marble",
+  "props": [
+   "pedestal",
+   "case",
+   "pedestal",
+   "case"
+  ],
+  "pools": [
+   "museum"
+  ],
+  "history_ko": "파산한 재단의 수장고 구역. 위작 소문이 있다.",
+  "history_en": "Storage wing of a bankrupt foundation. Rumours of fakes.",
+  "clue_ko": "수장고, 가벽",
+  "clue_en": "The vault room, false walls",
+  "range_hidden": true
+ },
+ {
+  "key": "cruise",
+  "name_ko": "초호화 크루즈",
+  "name_en": "Luxury liner",
+  "tier": 4,
+  "start_price": 200000000,
+  "template": "rooms",
+  "depth": 17,
+  "wall": "e8e4d9",
+  "floor": "carpet",
+  "props": [
+   "sofa",
+   "case",
+   "bed",
+   "pedestal"
+  ],
+  "pools": [
+   "cruise"
+  ],
+  "history_ko": "해체를 앞둔 여객선의 1등실 구역.",
+  "history_en": "First-class deck of a liner bound for the breakers.",
+  "clue_ko": "선장실, 1등실",
+  "clue_en": "The captain's room, first-class cabins",
+  "range_hidden": true
+ }
+]

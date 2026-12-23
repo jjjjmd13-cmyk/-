@@ -1,0 +1,2142 @@
+[
+ {
+  "key": "cartridge",
+  "name_ko": "게임팩",
+  "name_en": "Cartridge",
+  "value": 400000,
+  "rarity": 2,
+  "look": "box",
+  "color": "b8211a",
+  "size": [
+   0.24,
+   0.05,
+   0.16
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade",
+   "toy"
+  ]
+ },
+ {
+  "key": "neon_sign",
+  "name_ko": "네온 간판",
+  "name_en": "Neon sign",
+  "value": 800000,
+  "rarity": 2,
+  "look": "box",
+  "color": "f24073",
+  "size": [
+   1.05,
+   0.6,
+   0.12
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.8,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade"
+  ]
+ },
+ {
+  "key": "rare_pack",
+  "name_ko": "희귀 게임팩",
+  "name_en": "Rare cartridge",
+  "value": 1800000,
+  "rarity": 3,
+  "look": "box",
+  "color": "f2bf33",
+  "size": [
+   0.24,
+   0.06,
+   0.16
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade"
+  ]
+ },
+ {
+  "key": "coins",
+  "name_ko": "동전 뭉치",
+  "name_en": "Coin bundle",
+  "value": 30000,
+  "rarity": 0,
+  "look": "box",
+  "color": "bfbfb8",
+  "size": [
+   0.14,
+   0.06,
+   0.1
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade",
+   "home"
+  ]
+ },
+ {
+  "key": "manual",
+  "name_ko": "기기 설명서",
+  "name_en": "Machine manual",
+  "value": 20000,
+  "rarity": 0,
+  "look": "book",
+  "color": "d9d1b3",
+  "size": [
+   0.2,
+   0.03,
+   0.26
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade"
+  ]
+ },
+ {
+  "key": "handheld",
+  "name_ko": "휴대용 게임기",
+  "name_en": "Handheld console",
+  "value": 90000,
+  "rarity": 1,
+  "look": "gadget",
+  "color": "596680",
+  "size": [
+   0.16,
+   0.06,
+   0.22
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade",
+   "toy",
+   "tech"
+  ]
+ },
+ {
+  "key": "poster",
+  "name_ko": "대회 포스터",
+  "name_en": "Tournament poster",
+  "value": 60000,
+  "rarity": 1,
+  "look": "roll",
+  "color": "e6e0cc",
+  "size": [
+   0.4,
+   0.07,
+   0.07
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade"
+  ]
+ },
+ {
+  "key": "joystick",
+  "name_ko": "조이스틱",
+  "name_en": "Joystick",
+  "value": 50000,
+  "rarity": 0,
+  "look": "gadget",
+  "color": "26262b",
+  "size": [
+   0.18,
+   0.14,
+   0.14
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.3,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade"
+  ]
+ },
+ {
+  "key": "board",
+  "name_ko": "게임 기판",
+  "name_en": "Arcade PCB",
+  "value": 150000,
+  "rarity": 1,
+  "look": "gadget",
+  "color": "1a7340",
+  "size": [
+   0.3,
+   0.04,
+   0.22
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade",
+   "tech"
+  ]
+ },
+ {
+  "key": "trophy",
+  "name_ko": "대회 트로피",
+  "name_en": "Tournament trophy",
+  "value": 120000,
+  "rarity": 1,
+  "look": "statue",
+  "color": "d9a633",
+  "size": [
+   0.12,
+   0.28,
+   0.12
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.3,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "arcade",
+   "school"
+  ]
+ },
+ {
+  "key": "crt",
+  "name_ko": "CRT 모니터",
+  "name_en": "CRT monitor",
+  "value": 250000,
+  "rarity": 1,
+  "look": "box",
+  "color": "4d4d52",
+  "size": [
+   0.6,
+   0.5,
+   0.5
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.9,
+  "fake_chance": 0,
+  "parts": [
+   "tube",
+   "copper"
+  ],
+  "pools": [
+   "arcade",
+   "tech"
+  ]
+ },
+ {
+  "key": "tube",
+  "name_ko": "브라운관",
+  "name_en": "Picture tube",
+  "value": 140000,
+  "rarity": 1,
+  "look": "gadget",
+  "color": "59626b",
+  "size": [
+   0.34,
+   0.24,
+   0.26
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "part"
+  ]
+ },
+ {
+  "key": "copper",
+  "name_ko": "구리 코일",
+  "name_en": "Copper coil",
+  "value": 80000,
+  "rarity": 0,
+  "look": "cyl",
+  "color": "b3622e",
+  "size": [
+   0.14,
+   0.1,
+   0.14
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "part"
+  ]
+ },
+ {
+  "key": "radio",
+  "name_ko": "낡은 라디오",
+  "name_en": "Old radio",
+  "value": 70000,
+  "rarity": 0,
+  "look": "gadget",
+  "color": "7a5233",
+  "size": [
+   0.3,
+   0.18,
+   0.12
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.5,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "home"
+  ]
+ },
+ {
+  "key": "kettle",
+  "name_ko": "놋주전자",
+  "name_en": "Brass kettle",
+  "value": 50000,
+  "rarity": 0,
+  "look": "vase",
+  "color": "b38c33",
+  "size": [
+   0.2,
+   0.22,
+   0.2
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "home",
+   "food"
+  ]
+ },
+ {
+  "key": "clock",
+  "name_ko": "벽시계",
+  "name_en": "Wall clock",
+  "value": 110000,
+  "rarity": 1,
+  "look": "cyl",
+  "color": "6b4526",
+  "size": [
+   0.28,
+   0.07,
+   0.28
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "home",
+   "school"
+  ]
+ },
+ {
+  "key": "photo",
+  "name_ko": "흑백 사진첩",
+  "name_en": "Photo album",
+  "value": 30000,
+  "rarity": 0,
+  "look": "book",
+  "color": "40332e",
+  "size": [
+   0.24,
+   0.05,
+   0.2
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "home"
+  ]
+ },
+ {
+  "key": "sewing",
+  "name_ko": "재봉틀",
+  "name_en": "Sewing machine",
+  "value": 220000,
+  "rarity": 1,
+  "look": "box",
+  "color": "1f2629",
+  "size": [
+   0.45,
+   0.35,
+   0.22
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.4,
+  "fake_chance": 0,
+  "parts": [
+   "copper"
+  ],
+  "pools": [
+   "home",
+   "cloth"
+  ]
+ },
+ {
+  "key": "celadon",
+  "name_ko": "청자 매병",
+  "name_en": "Celadon vase",
+  "value": 950000,
+  "rarity": 3,
+  "look": "vase",
+  "color": "7da692",
+  "size": [
+   0.18,
+   0.3,
+   0.18
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 1,
+  "fake_chance": 0.4,
+  "parts": [],
+  "pools": [
+   "home",
+   "antique"
+  ]
+ },
+ {
+  "key": "jar",
+  "name_ko": "백자 항아리",
+  "name_en": "White porcelain jar",
+  "value": 600000,
+  "rarity": 2,
+  "look": "vase",
+  "color": "e6e6e0",
+  "size": [
+   0.24,
+   0.26,
+   0.24
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 1,
+  "fake_chance": 0.35,
+  "parts": [],
+  "pools": [
+   "home",
+   "antique"
+  ]
+ },
+ {
+  "key": "scroll",
+  "name_ko": "산수화 족자",
+  "name_en": "Landscape scroll",
+  "value": 450000,
+  "rarity": 2,
+  "look": "roll",
+  "color": "d1c29e",
+  "size": [
+   0.5,
+   0.07,
+   0.07
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0.35,
+  "parts": [],
+  "pools": [
+   "home",
+   "antique",
+   "art"
+  ]
+ },
+ {
+  "key": "goldring",
+  "name_ko": "금가락지",
+  "name_en": "Gold ring",
+  "value": 380000,
+  "rarity": 2,
+  "look": "jewel",
+  "color": "f2c740",
+  "size": [
+   0.08,
+   0.06,
+   0.08
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "home",
+   "jewel"
+  ]
+ },
+ {
+  "key": "wardrobe",
+  "name_ko": "자개 화장대",
+  "name_en": "Mother-of-pearl vanity",
+  "value": 700000,
+  "rarity": 2,
+  "look": "box",
+  "color": "1a1414",
+  "size": [
+   0.7,
+   0.55,
+   0.4
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "home"
+  ]
+ },
+ {
+  "key": "till",
+  "name_ko": "중고 계산기",
+  "name_en": "Used cash till",
+  "value": 120000,
+  "rarity": 1,
+  "look": "gadget",
+  "color": "8c8f94",
+  "size": [
+   0.35,
+   0.22,
+   0.35
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.4,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "store",
+   "food"
+  ]
+ },
+ {
+  "key": "cigsign",
+  "name_ko": "옛날 담배 간판",
+  "name_en": "Vintage tobacco sign",
+  "value": 260000,
+  "rarity": 2,
+  "look": "box",
+  "color": "b32419",
+  "size": [
+   0.7,
+   0.5,
+   0.08
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.3,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "store",
+   "home"
+  ]
+ },
+ {
+  "key": "whisky",
+  "name_ko": "면세 위스키",
+  "name_en": "Duty-free whisky",
+  "value": 180000,
+  "rarity": 1,
+  "look": "bottle",
+  "color": "8c4d14",
+  "size": [
+   0.1,
+   0.3,
+   0.1
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "store",
+   "food",
+   "casino",
+   "luxury"
+  ]
+ },
+ {
+  "key": "cards",
+  "name_ko": "미개봉 카드 상자",
+  "name_en": "Sealed card box",
+  "value": 330000,
+  "rarity": 2,
+  "look": "box",
+  "color": "3b59a6",
+  "size": [
+   0.18,
+   0.1,
+   0.13
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "store",
+   "toy"
+  ]
+ },
+ {
+  "key": "snackbox",
+  "name_ko": "단종 과자 상자",
+  "name_en": "Discontinued snack box",
+  "value": 40000,
+  "rarity": 0,
+  "look": "box",
+  "color": "e08c26",
+  "size": [
+   0.3,
+   0.2,
+   0.2
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "store"
+  ]
+ },
+ {
+  "key": "washer",
+  "name_ko": "업소용 세탁기",
+  "name_en": "Commercial washer",
+  "value": 550000,
+  "rarity": 1,
+  "look": "box",
+  "color": "dbe0e3",
+  "size": [
+   0.65,
+   0.8,
+   0.6
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 8,
+  "fragile": 0.3,
+  "fake_chance": 0,
+  "parts": [
+   "motor",
+   "copper"
+  ],
+  "pools": [
+   "cloth"
+  ]
+ },
+ {
+  "key": "motor",
+  "name_ko": "전동 모터",
+  "name_en": "Electric motor",
+  "value": 280000,
+  "rarity": 1,
+  "look": "cyl",
+  "color": "5c6166",
+  "size": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "part",
+   "cloth"
+  ]
+ },
+ {
+  "key": "coat",
+  "name_ko": "명품 코트",
+  "name_en": "Designer coat",
+  "value": 480000,
+  "rarity": 2,
+  "look": "box",
+  "color": "6b2938",
+  "size": [
+   0.4,
+   0.1,
+   0.3
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0.3,
+  "parts": [],
+  "pools": [
+   "cloth",
+   "luxury"
+  ]
+ },
+ {
+  "key": "iron",
+  "name_ko": "증기 다리미",
+  "name_en": "Steam iron",
+  "value": 60000,
+  "rarity": 0,
+  "look": "gadget",
+  "color": "4773a6",
+  "size": [
+   0.26,
+   0.14,
+   0.12
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.3,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "cloth"
+  ]
+ },
+ {
+  "key": "bag",
+  "name_ko": "명품 가방",
+  "name_en": "Designer handbag",
+  "value": 850000,
+  "rarity": 2,
+  "look": "box",
+  "color": "59331a",
+  "size": [
+   0.32,
+   0.24,
+   0.14
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0.35,
+  "parts": [],
+  "pools": [
+   "cloth",
+   "luxury"
+  ]
+ },
+ {
+  "key": "knife",
+  "name_ko": "장인의 식칼",
+  "name_en": "Master's kitchen knife",
+  "value": 240000,
+  "rarity": 2,
+  "look": "bar",
+  "color": "adb3b8",
+  "size": [
+   0.34,
+   0.03,
+   0.06
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "food"
+  ]
+ },
+ {
+  "key": "copperpot",
+  "name_ko": "구리 냄비 세트",
+  "name_en": "Copper pot set",
+  "value": 130000,
+  "rarity": 1,
+  "look": "cyl",
+  "color": "b3622e",
+  "size": [
+   0.3,
+   0.18,
+   0.3
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "food"
+  ]
+ },
+ {
+  "key": "mixer",
+  "name_ko": "업소용 반죽기",
+  "name_en": "Dough mixer",
+  "value": 420000,
+  "rarity": 1,
+  "look": "box",
+  "color": "b8bdbf",
+  "size": [
+   0.5,
+   0.65,
+   0.5
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [
+   "motor"
+  ],
+  "pools": [
+   "food"
+  ]
+ },
+ {
+  "key": "recipe",
+  "name_ko": "30년 비법 노트",
+  "name_en": "30-year recipe book",
+  "value": 300000,
+  "rarity": 2,
+  "look": "book",
+  "color": "a63324",
+  "size": [
+   0.18,
+   0.04,
+   0.24
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "food"
+  ]
+ },
+ {
+  "key": "pc",
+  "name_ko": "게이밍 PC",
+  "name_en": "Gaming PC",
+  "value": 650000,
+  "rarity": 1,
+  "look": "box",
+  "color": "1f1f26",
+  "size": [
+   0.22,
+   0.48,
+   0.45
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [
+   "gpu",
+   "cpu",
+   "copper"
+  ],
+  "pools": [
+   "tech"
+  ]
+ },
+ {
+  "key": "gpu",
+  "name_ko": "그래픽카드",
+  "name_en": "Graphics card",
+  "value": 380000,
+  "rarity": 2,
+  "look": "gadget",
+  "color": "26292e",
+  "size": [
+   0.3,
+   0.05,
+   0.13
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "tech",
+   "part"
+  ]
+ },
+ {
+  "key": "cpu",
+  "name_ko": "CPU",
+  "name_en": "CPU",
+  "value": 190000,
+  "rarity": 1,
+  "look": "gadget",
+  "color": "a6a68c",
+  "size": [
+   0.08,
+   0.03,
+   0.08
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.5,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "tech",
+   "part"
+  ]
+ },
+ {
+  "key": "keyboard",
+  "name_ko": "한정판 키보드",
+  "name_en": "Limited keyboard",
+  "value": 160000,
+  "rarity": 1,
+  "look": "gadget",
+  "color": "473d66",
+  "size": [
+   0.42,
+   0.05,
+   0.15
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.3,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "tech"
+  ]
+ },
+ {
+  "key": "server",
+  "name_ko": "관리 서버",
+  "name_en": "Admin server",
+  "value": 1200000,
+  "rarity": 2,
+  "look": "box",
+  "color": "2e3338",
+  "size": [
+   0.5,
+   0.2,
+   0.6
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.5,
+  "fake_chance": 0,
+  "parts": [
+   "cpu",
+   "gpu",
+   "copper"
+  ],
+  "pools": [
+   "tech",
+   "office"
+  ]
+ },
+ {
+  "key": "bracelet",
+  "name_ko": "은팔찌",
+  "name_en": "Silver bracelet",
+  "value": 210000,
+  "rarity": 1,
+  "look": "jewel",
+  "color": "ccd1d6",
+  "size": [
+   0.1,
+   0.05,
+   0.1
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "guest",
+   "jewel"
+  ]
+ },
+ {
+  "key": "tv",
+  "name_ko": "벽걸이 TV",
+  "name_en": "Flat TV",
+  "value": 520000,
+  "rarity": 1,
+  "look": "box",
+  "color": "14141a",
+  "size": [
+   1.0,
+   0.6,
+   0.08
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 1,
+  "fake_chance": 0,
+  "parts": [
+   "board",
+   "copper"
+  ],
+  "pools": [
+   "guest"
+  ]
+ },
+ {
+  "key": "lighter",
+  "name_ko": "금장 라이터",
+  "name_en": "Gilded lighter",
+  "value": 340000,
+  "rarity": 2,
+  "look": "bar",
+  "color": "d9ad40",
+  "size": [
+   0.08,
+   0.05,
+   0.05
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0.2,
+  "parts": [],
+  "pools": [
+   "guest",
+   "casino"
+  ]
+ },
+ {
+  "key": "camera",
+  "name_ko": "필름 카메라",
+  "name_en": "Film camera",
+  "value": 580000,
+  "rarity": 2,
+  "look": "gadget",
+  "color": "29292b",
+  "size": [
+   0.18,
+   0.12,
+   0.1
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "guest",
+   "school",
+   "art"
+  ]
+ },
+ {
+  "key": "microscope",
+  "name_ko": "황동 현미경",
+  "name_en": "Brass microscope",
+  "value": 1100000,
+  "rarity": 2,
+  "look": "statue",
+  "color": "a67d2e",
+  "size": [
+   0.16,
+   0.34,
+   0.18
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.7,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "school",
+   "medical"
+  ]
+ },
+ {
+  "key": "globe",
+  "name_ko": "고지도 지구본",
+  "name_en": "Antique globe",
+  "value": 1400000,
+  "rarity": 3,
+  "look": "globe",
+  "color": "6b8a8f",
+  "size": [
+   0.3,
+   0.4,
+   0.3
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.5,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "school",
+   "library"
+  ]
+ },
+ {
+  "key": "organ",
+  "name_ko": "풍금",
+  "name_en": "Reed organ",
+  "value": 1800000,
+  "rarity": 2,
+  "look": "box",
+  "color": "5c3319",
+  "size": [
+   1.0,
+   0.75,
+   0.45
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 10,
+  "fragile": 0.4,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "school"
+  ]
+ },
+ {
+  "key": "meteor",
+  "name_ko": "운석 표본",
+  "name_en": "Meteorite specimen",
+  "value": 2600000,
+  "rarity": 3,
+  "look": "rock",
+  "color": "45403d",
+  "size": [
+   0.16,
+   0.13,
+   0.15
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0.25,
+  "parts": [],
+  "pools": [
+   "school",
+   "museum"
+  ]
+ },
+ {
+  "key": "scope",
+  "name_ko": "수술용 현미경 렌즈",
+  "name_en": "Surgical lens unit",
+  "value": 2200000,
+  "rarity": 2,
+  "look": "gadget",
+  "color": "ccd6d9",
+  "size": [
+   0.24,
+   0.14,
+   0.16
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.9,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "medical"
+  ]
+ },
+ {
+  "key": "monitor",
+  "name_ko": "환자 감시장치",
+  "name_en": "Patient monitor",
+  "value": 1500000,
+  "rarity": 1,
+  "look": "gadget",
+  "color": "c7d1cc",
+  "size": [
+   0.34,
+   0.28,
+   0.2
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "medical"
+  ]
+ },
+ {
+  "key": "ultrasound",
+  "name_ko": "초음파 진단기",
+  "name_en": "Ultrasound machine",
+  "value": 4800000,
+  "rarity": 2,
+  "look": "box",
+  "color": "d1dbdb",
+  "size": [
+   0.5,
+   0.8,
+   0.5
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 9,
+  "fragile": 0.6,
+  "fake_chance": 0,
+  "parts": [
+   "scope",
+   "board"
+  ],
+  "pools": [
+   "medical"
+  ]
+ },
+ {
+  "key": "medkit",
+  "name_ko": "개화기 왕진 가방",
+  "name_en": "Antique doctor's bag",
+  "value": 3100000,
+  "rarity": 3,
+  "look": "box",
+  "color": "4d2e1c",
+  "size": [
+   0.36,
+   0.24,
+   0.2
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0.1,
+  "parts": [],
+  "pools": [
+   "medical",
+   "antique"
+  ]
+ },
+ {
+  "key": "watch",
+  "name_ko": "스위스 시계",
+  "name_en": "Swiss watch",
+  "value": 7500000,
+  "rarity": 3,
+  "look": "watch",
+  "color": "c7ccd1",
+  "size": [
+   0.09,
+   0.07,
+   0.09
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.4,
+  "fake_chance": 0.25,
+  "parts": [],
+  "pools": [
+   "luxury",
+   "jewel",
+   "casino"
+  ]
+ },
+ {
+  "key": "perfume",
+  "name_ko": "크리스털 향수",
+  "name_en": "Crystal perfume",
+  "value": 1900000,
+  "rarity": 2,
+  "look": "bottle",
+  "color": "d999b3",
+  "size": [
+   0.1,
+   0.18,
+   0.07
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "luxury"
+  ]
+ },
+ {
+  "key": "mannequin",
+  "name_ko": "빈티지 드레스",
+  "name_en": "Vintage couture dress",
+  "value": 6200000,
+  "rarity": 3,
+  "look": "statue",
+  "color": "8c2440",
+  "size": [
+   0.45,
+   1.0,
+   0.4
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "luxury"
+  ]
+ },
+ {
+  "key": "necklace",
+  "name_ko": "사파이어 목걸이",
+  "name_en": "Sapphire necklace",
+  "value": 13000000,
+  "rarity": 4,
+  "look": "jewel",
+  "color": "2659cc",
+  "size": [
+   0.16,
+   0.05,
+   0.16
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0.2,
+  "parts": [],
+  "pools": [
+   "luxury",
+   "jewel"
+  ]
+ },
+ {
+  "key": "chips",
+  "name_ko": "고액 칩 가방",
+  "name_en": "High-value chip case",
+  "value": 9000000,
+  "rarity": 2,
+  "look": "box",
+  "color": "1a1a1f",
+  "size": [
+   0.4,
+   0.12,
+   0.3
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "casino"
+  ]
+ },
+ {
+  "key": "roulette",
+  "name_ko": "마호가니 룰렛",
+  "name_en": "Mahogany roulette wheel",
+  "value": 16000000,
+  "rarity": 3,
+  "look": "cyl",
+  "color": "5c1f14",
+  "size": [
+   0.75,
+   0.18,
+   0.75
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.4,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "casino"
+  ]
+ },
+ {
+  "key": "slot",
+  "name_ko": "초기형 슬롯머신",
+  "name_en": "Early slot machine",
+  "value": 21000000,
+  "rarity": 3,
+  "look": "box",
+  "color": "b8872e",
+  "size": [
+   0.45,
+   0.7,
+   0.4
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.4,
+  "fake_chance": 0,
+  "parts": [
+   "copper",
+   "motor"
+  ],
+  "pools": [
+   "casino"
+  ]
+ },
+ {
+  "key": "goldbar",
+  "name_ko": "금괴",
+  "name_en": "Gold bar",
+  "value": 26000000,
+  "rarity": 3,
+  "look": "bar",
+  "color": "f7c738",
+  "size": [
+   0.2,
+   0.06,
+   0.09
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 2,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "bank",
+   "jewel"
+  ]
+ },
+ {
+  "key": "bonds",
+  "name_ko": "무기명 채권",
+  "name_en": "Bearer bonds",
+  "value": 19000000,
+  "rarity": 3,
+  "look": "book",
+  "color": "bdc79e",
+  "size": [
+   0.24,
+   0.05,
+   0.18
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0.1,
+  "parts": [],
+  "pools": [
+   "bank"
+  ]
+ },
+ {
+  "key": "silver",
+  "name_ko": "은괴",
+  "name_en": "Silver bar",
+  "value": 4200000,
+  "rarity": 2,
+  "look": "bar",
+  "color": "cfd4d9",
+  "size": [
+   0.22,
+   0.07,
+   0.1
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 2,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "bank"
+  ]
+ },
+ {
+  "key": "coinset",
+  "name_ko": "기념주화 세트",
+  "name_en": "Commemorative coins",
+  "value": 7800000,
+  "rarity": 2,
+  "look": "box",
+  "color": "2b3d73",
+  "size": [
+   0.3,
+   0.06,
+   0.22
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "bank",
+   "museum"
+  ]
+ },
+ {
+  "key": "tea",
+  "name_ko": "은제 다기",
+  "name_en": "Silver tea service",
+  "value": 5600000,
+  "rarity": 2,
+  "look": "vase",
+  "color": "d1d6db",
+  "size": [
+   0.26,
+   0.2,
+   0.2
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "hotel",
+   "mansion"
+  ]
+ },
+ {
+  "key": "chandelier",
+  "name_ko": "수정 샹들리에",
+  "name_en": "Crystal chandelier",
+  "value": 24000000,
+  "rarity": 3,
+  "look": "globe",
+  "color": "dbe6f2",
+  "size": [
+   0.7,
+   0.6,
+   0.7
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 8,
+  "fragile": 1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "hotel",
+   "mansion"
+  ]
+ },
+ {
+  "key": "wine",
+  "name_ko": "그랑 크뤼 와인",
+  "name_en": "Grand cru wine",
+  "value": 8500000,
+  "rarity": 3,
+  "look": "bottle",
+  "color": "4d1420",
+  "size": [
+   0.09,
+   0.32,
+   0.09
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 1,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "hotel",
+   "mansion",
+   "cruise"
+  ]
+ },
+ {
+  "key": "carpet",
+  "name_ko": "페르시아 카펫",
+  "name_en": "Persian carpet",
+  "value": 18000000,
+  "rarity": 3,
+  "look": "roll",
+  "color": "8c3326",
+  "size": [
+   1.2,
+   0.28,
+   0.28
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0,
+  "fake_chance": 0.1,
+  "parts": [],
+  "pools": [
+   "hotel",
+   "mansion"
+  ]
+ },
+ {
+  "key": "painting",
+  "name_ko": "인상파 유화",
+  "name_en": "Impressionist oil",
+  "value": 95000000,
+  "rarity": 4,
+  "look": "frame",
+  "color": "5c8099",
+  "size": [
+   0.7,
+   0.55,
+   0.06
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.5,
+  "fake_chance": 0.3,
+  "parts": [],
+  "pools": [
+   "mansion",
+   "museum",
+   "art"
+  ]
+ },
+ {
+  "key": "firstbook",
+  "name_ko": "초판 희귀본",
+  "name_en": "First edition",
+  "value": 38000000,
+  "rarity": 3,
+  "look": "book",
+  "color": "6b2e1f",
+  "size": [
+   0.18,
+   0.05,
+   0.24
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.1,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "mansion",
+   "library"
+  ]
+ },
+ {
+  "key": "bronze",
+  "name_ko": "청동 흉상",
+  "name_en": "Bronze bust",
+  "value": 62000000,
+  "rarity": 3,
+  "look": "statue",
+  "color": "735938",
+  "size": [
+   0.32,
+   0.5,
+   0.3
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.1,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "mansion",
+   "museum"
+  ]
+ },
+ {
+  "key": "violin",
+  "name_ko": "고악기 바이올린",
+  "name_en": "Antique violin",
+  "value": 120000000,
+  "rarity": 4,
+  "look": "box",
+  "color": "8a4a1f",
+  "size": [
+   0.6,
+   0.1,
+   0.22
+  ],
+  "two_handed": false,
+  "bag_slots": 4,
+  "van_units": 3,
+  "fragile": 0.8,
+  "fake_chance": 0.2,
+  "parts": [],
+  "pools": [
+   "mansion",
+   "cruise"
+  ]
+ },
+ {
+  "key": "pocketwatch",
+  "name_ko": "왕실 회중시계",
+  "name_en": "Royal pocket watch",
+  "value": 74000000,
+  "rarity": 4,
+  "look": "watch",
+  "color": "e6bf4d",
+  "size": [
+   0.08,
+   0.05,
+   0.08
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.4,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "mansion",
+   "cruise",
+   "museum"
+  ]
+ },
+ {
+  "key": "goldcrown",
+  "name_ko": "금동 관",
+  "name_en": "Gilt-bronze crown",
+  "value": 160000000,
+  "rarity": 4,
+  "look": "jewel",
+  "color": "e8b83b",
+  "size": [
+   0.24,
+   0.2,
+   0.24
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.5,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "museum"
+  ]
+ },
+ {
+  "key": "buddha",
+  "name_ko": "금동 불상",
+  "name_en": "Gilt-bronze Buddha",
+  "value": 210000000,
+  "rarity": 4,
+  "look": "statue",
+  "color": "cf9e33",
+  "size": [
+   0.18,
+   0.34,
+   0.16
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0.2,
+  "parts": [],
+  "pools": [
+   "museum"
+  ]
+ },
+ {
+  "key": "fossil",
+  "name_ko": "공룡알 화석",
+  "name_en": "Dinosaur egg fossil",
+  "value": 52000000,
+  "rarity": 3,
+  "look": "rock",
+  "color": "8a7355",
+  "size": [
+   0.26,
+   0.2,
+   0.2
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.5,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "museum"
+  ]
+ },
+ {
+  "key": "compass",
+  "name_ko": "황동 항해용 육분의",
+  "name_en": "Brass sextant",
+  "value": 46000000,
+  "rarity": 3,
+  "look": "gadget",
+  "color": "b8862e",
+  "size": [
+   0.24,
+   0.12,
+   0.22
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.4,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "cruise",
+   "museum"
+  ]
+ },
+ {
+  "key": "bell",
+  "name_ko": "선박의 종",
+  "name_en": "Ship's bell",
+  "value": 39000000,
+  "rarity": 3,
+  "look": "vase",
+  "color": "b38c38",
+  "size": [
+   0.34,
+   0.36,
+   0.34
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [
+   "cruise"
+  ]
+ },
+ {
+  "key": "tiara",
+  "name_ko": "다이아몬드 티아라",
+  "name_en": "Diamond tiara",
+  "value": 180000000,
+  "rarity": 4,
+  "look": "jewel",
+  "color": "dbeaf7",
+  "size": [
+   0.18,
+   0.1,
+   0.16
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0.15,
+  "parts": [],
+  "pools": [
+   "cruise",
+   "jewel4"
+  ]
+ },
+ {
+  "key": "u_galaxy",
+  "name_ko": "은하 0호 기판",
+  "name_en": "Galaxy No.0 PCB",
+  "value": 28000000,
+  "rarity": 5,
+  "look": "gadget",
+  "color": "e0b83b",
+  "size": [
+   0.3,
+   0.05,
+   0.22
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "arcade"
+ },
+ {
+  "key": "u_letter",
+  "name_ko": "독립운동가의 편지",
+  "name_en": "Independence fighter's letter",
+  "value": 35000000,
+  "rarity": 5,
+  "look": "roll",
+  "color": "e0d1a1",
+  "size": [
+   0.32,
+   0.06,
+   0.06
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "country_house"
+ },
+ {
+  "key": "u_robot",
+  "name_ko": "시제품 양철 로봇",
+  "name_en": "Prototype tin robot",
+  "value": 42000000,
+  "rarity": 5,
+  "look": "statue",
+  "color": "a62e26",
+  "size": [
+   0.18,
+   0.3,
+   0.14
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "school"
+ },
+ {
+  "key": "u_dial",
+  "name_ko": "왕의 해시계",
+  "name_en": "The King's sundial",
+  "value": 180000000,
+  "rarity": 5,
+  "look": "cyl",
+  "color": "a68540",
+  "size": [
+   0.26,
+   0.12,
+   0.26
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "department"
+ },
+ {
+  "key": "u_dice",
+  "name_ko": "카지노 왕의 주사위",
+  "name_en": "The casino king's dice",
+  "value": 240000000,
+  "rarity": 5,
+  "look": "jewel",
+  "color": "e8e8f0",
+  "size": [
+   0.09,
+   0.06,
+   0.06
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "casino"
+ },
+ {
+  "key": "u_key",
+  "name_ko": "황금 금고 열쇠",
+  "name_en": "Golden vault key",
+  "value": 320000000,
+  "rarity": 5,
+  "look": "bar",
+  "color": "ffd24a",
+  "size": [
+   0.18,
+   0.03,
+   0.06
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "bank"
+ },
+ {
+  "key": "u_portrait",
+  "name_ko": "사라진 자화상",
+  "name_en": "The lost self-portrait",
+  "value": 680000000,
+  "rarity": 5,
+  "look": "frame",
+  "color": "6b5140",
+  "size": [
+   0.5,
+   0.6,
+   0.06
+  ],
+  "two_handed": true,
+  "bag_slots": 1,
+  "van_units": 6,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "mansion"
+ },
+ {
+  "key": "u_crown",
+  "name_ko": "잊힌 왕국의 관",
+  "name_en": "Crown of the forgotten kingdom",
+  "value": 920000000,
+  "rarity": 5,
+  "look": "jewel",
+  "color": "ffcc3d",
+  "size": [
+   0.26,
+   0.22,
+   0.26
+  ],
+  "two_handed": false,
+  "bag_slots": 2,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "museum"
+ },
+ {
+  "key": "u_star",
+  "name_ko": "북극성 다이아몬드",
+  "name_en": "The Polaris diamond",
+  "value": 1200000000,
+  "rarity": 5,
+  "look": "jewel",
+  "color": "bfe8ff",
+  "size": [
+   0.1,
+   0.08,
+   0.1
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0.2,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": [],
+  "unique_site": "cruise"
+ },
+ {
+  "key": "dummy",
+  "name_ko": "검사용 물건",
+  "name_en": "Test item",
+  "value": 0,
+  "rarity": 0,
+  "look": "box",
+  "color": "808080",
+  "size": [
+   0.12,
+   0.12,
+   0.12
+  ],
+  "two_handed": false,
+  "bag_slots": 1,
+  "van_units": 1,
+  "fragile": 0,
+  "fake_chance": 0,
+  "parts": [],
+  "pools": []
+ }
+]

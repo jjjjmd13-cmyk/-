@@ -7,7 +7,8 @@ const RED := Color(1, 0.25, 0.2)
 
 var run: RunController
 var player: Player
-var site: ArcadeSite
+var site: Site
+var survey := false
 
 var timer_label: Label
 var prompt_label: Label
@@ -90,7 +91,8 @@ func _init() -> void:
 	_bag_panel.visible = false
 
 
-func bind(p_run: RunController, p_player: Player, p_site: ArcadeSite) -> void:
+func bind(p_run: RunController, p_player: Player, p_site: Site, p_survey := false) -> void:
+	survey = p_survey
 	run = p_run
 	player = p_player
 	site = p_site
@@ -162,7 +164,8 @@ func _process(_delta: float) -> void:
 		return
 	var now := Time.get_ticks_msec()
 	message_label.get_parent().visible = now < _message_until
-	subtitle_label.get_parent().visible = now < _subtitle_until
+	subtitle_label.get_parent().visible = now < _subtitle_until and Settings.subtitles
+	_timer_box.visible = not survey
 
 	var s := run.display_seconds()
 	timer_label.text = "%02d:%02d" % [s / 60, s % 60]
@@ -175,17 +178,29 @@ func _process(_delta: float) -> void:
 		_icon.queue_redraw()
 
 	var metres := roundi(site.van_distance(player.global_position))
-	bag_label.text = GameText.t("bag") % [run.bag_used(), run.config.bag_slots] + "     " + GameText.t("van") % metres
+	bag_label.text = GameText.t("bag") % [run.bag_used(), run.config.bag_slots] + "     " + GameText.t("van") % metres + "     " + GameText.t("van_units") % [run.cargo_units(), run.config.van_capacity]
 	if run.hands_item():
 		bag_label.text += "\n" + GameText.t("hands") % run.items[run.hands_item()].def.display_name()
+	var drop := run.next_drop()
+	if drop:
+		bag_label.text += "\n" + GameText.t("next_drop") % [GameText.key("drop"), run.items[drop].def.display_name()]
+	bag_label.get_parent().visible = not survey
+	# 줄 수가 바뀌어도 아래쪽 여백을 유지한다.
+	var bag_box := bag_label.get_parent() as Control
+	bag_box.reset_size()
+	bag_box.position = Vector2(24, bag_box.get_parent_control().size.y - 24 - bag_box.size.y)
 	_update_marker(metres)
 	_update_prompt()
 	_update_bag()
 
 	var ready := run.phase == RunController.Phase.READY
 	_center.get_parent().visible = ready
-	if ready:
-		_center.text = GameText.t("ready") % GameText.key("interact") + "\n\n" + GameText.t("controls") % ["run", "crouch", "interact", "drop", "flashlight", "bag", "leave", "pause"].map(GameText.key)
+	if survey:
+		_center.get_parent().visible = false
+		subtitle_label.get_parent().visible = true
+		subtitle_label.text = GameText.t("survey_info") % [GameText.key("interact"), GameText.key("leave")]
+	elif ready:
+		_center.text = GameText.t("ready") % GameText.key("interact") + "\n\n" + GameText.t("controls") % ["forward", "left", "back", "right", "run", "crouch", "interact", "drop", "flashlight", "bag", "leave", "pause"].map(GameText.key)
 
 
 func _update_marker(metres: int) -> void:
@@ -195,10 +210,10 @@ func _update_marker(metres: int) -> void:
 	_marker.modulate = Color(1, 0.4, 0.3) if run.stage >= 3 else Color(1, 1, 1, 0.75)
 	_marker.add_theme_font_size_override("font_size", 38 if run.stage >= 3 else 26)
 	_marker.reset_size()
-	var pos := cam.unproject_position(ArcadeSite.VAN_MARK)
-	if cam.is_position_behind(ArcadeSite.VAN_MARK):
+	var pos := cam.unproject_position(Site.VAN_MARK)
+	if cam.is_position_behind(Site.VAN_MARK):
 		# 등 뒤에 있으면 가까운 쪽 화면 가장자리에 붙인다.
-		var side := (cam.global_transform.affine_inverse() * ArcadeSite.VAN_MARK).x
+		var side := (cam.global_transform.affine_inverse() * Site.VAN_MARK).x
 		pos = Vector2(view.x if side > 0 else 0.0, view.y / 2)
 	_marker.position = (pos - Vector2(_marker.size.x / 2, _marker.size.y)).clamp(Vector2(20, 130), view - _marker.size - Vector2(20, 160))
 	_marker.visible = metres > 0
@@ -212,23 +227,30 @@ func _update_prompt() -> void:
 	var text := ""
 	var e := "[%s]  " % GameText.key("interact")
 	var t := player.target
-	_prompt_box.visible = not t.is_empty() and run.phase == RunController.Phase.RUNNING
+	_prompt_box.visible = not t.is_empty() and (survey or run.phase == RunController.Phase.RUNNING)
 	if not _prompt_box.visible:
 		return
-	match t.kind:
-		"item":
-			var def: ItemDef = run.items[t.id].def
-			text = e + GameText.t("carry" if def.two_handed else "pick") % def.display_name()
-		"open":
-			text = e + GameText.t("open_safe" if t.id == "safe" else "open_drawer") + "  " + GameText.t("sec") % _num(run.hold_seconds("open", t.id))
-		"van":
-			text = "%s%s  %s     [%s]  %s  %s" % [e, GameText.t("load"), GameText.t("sec") % _num(run.config.load_seconds),
-				GameText.key("leave"), GameText.t("leave"), GameText.t("sec") % _num(run.config.leave_seconds)]
+	if survey:
+		text = e + GameText.t("look_at") + ("  " + run.items[t.id].def.display_name() if t.kind == "item" else "")
+	else:
+		match t.kind:
+			"item":
+				var def: ItemDef = run.items[t.id].def
+				text = e + GameText.t("carry" if def.two_handed else "pick") % def.display_name()
+				if player.needs_repress():
+					text = GameText.t("repress") % GameText.key("interact")
+				elif def.parts:
+					text += "     [%s]  %s  %s" % [GameText.t("lmb"), GameText.t("dismantle"), GameText.t("sec") % _num(run.hold_seconds("dismantle", t.id))]
+			"open":
+				text = e + _open_name(t.id) + "  " + GameText.t("sec") % _num(run.hold_seconds("open", t.id))
+			"van":
+				text = "%s%s  %s     [%s]  %s  %s" % [e, GameText.t("load"), GameText.t("sec") % _num(run.config.load_seconds),
+					GameText.key("leave"), GameText.t("leave"), GameText.t("sec") % _num(run.config.leave_seconds)]
 	_bar.visible = not run.hold.is_empty()
 	if run.hold:
 		_bar.value = run.hold_progress()
-		text = e if run.hold.kind != "leave" else "[%s]  " % GameText.key("leave")
-		text += GameText.t({open = "open_safe" if run.hold.target == "safe" else "open_drawer", load = "load", leave = "leave"}[run.hold.kind])
+		text = {leave = "[%s]  " % GameText.key("leave"), dismantle = "[%s]  " % GameText.t("lmb")}.get(run.hold.kind, e)
+		text += _open_name(run.hold.target) if run.hold.kind == "open" else GameText.t(run.hold.kind)
 		text += "  " + GameText.t("sec") % ("%.1f" % ((run.hold.duration - run.hold.elapsed) / RunController.US))
 	prompt_label.text = text
 	_prompt_box.reset_size()
@@ -239,12 +261,16 @@ func _update_prompt() -> void:
 	_prompt_box.position = (pos - Vector2(_prompt_box.size.x / 2, 0)).clamp(Vector2(20, 140), view - _prompt_box.size - Vector2(20, 250))
 
 
+func _open_name(id: String) -> String:
+	return GameText.t("open_register" if id == "register" else "open_" + run.containers[id].kind)
+
+
 func _update_bag() -> void:
 	if not _bag_panel.visible:
 		return
 	var lines := [GameText.t("bag_title")]
 	for id in run.carried_ids():
-		lines.append("· %s   %s" % [run.items[id].def.display_name(), GameText.won(run.items[id].value)])
+		lines.append("· %s   %s" % [run.items[id].def.display_name(), GameText.won(run.worth(id))])
 	if lines.size() == 1:
 		lines.append(GameText.t("bag_empty"))
 	_bag_list.text = "\n".join(lines)

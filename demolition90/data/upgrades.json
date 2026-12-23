@@ -1,0 +1,188 @@
+[
+ {
+  "key": "bag",
+  "name_ko": "운반",
+  "name_en": "Carrying",
+  "levels": [
+   {
+    "name_ko": "작은 가방",
+    "name_en": "Small bag",
+    "effect_ko": "6칸",
+    "effect_en": "6 slots",
+    "price": 0,
+    "value": 6
+   },
+   {
+    "name_ko": "대형 가방",
+    "name_en": "Large bag",
+    "effect_ko": "9칸",
+    "effect_en": "9 slots",
+    "price": 1200000,
+    "value": 9
+   },
+   {
+    "name_ko": "특수 운반 장비",
+    "name_en": "Carrying rig",
+    "effect_ko": "12칸, 양손 짐 이동 +30%",
+    "effect_en": "12 slots, +30% speed with big loads",
+    "price": 30000000,
+    "value": 12
+   }
+  ]
+ },
+ {
+  "key": "light",
+  "name_ko": "탐색",
+  "name_en": "Search",
+  "levels": [
+   {
+    "name_ko": "손전등",
+    "name_en": "Flashlight",
+    "effect_ko": "기본 밝기",
+    "effect_en": "Basic beam",
+    "price": 0,
+    "value": 0
+   },
+   {
+    "name_ko": "고성능 조명",
+    "name_en": "High-power light",
+    "effect_ko": "밝기 2배, 넓은 범위",
+    "effect_en": "2x brighter, wider",
+    "price": 800000,
+    "value": 1
+   },
+   {
+    "name_ko": "열화상 탐지기",
+    "name_en": "Thermal scanner",
+    "effect_ko": "가까운 비밀 공간을 표시",
+    "effect_en": "Marks nearby hidden spaces",
+    "price": 25000000,
+    "value": 2
+   }
+  ]
+ },
+ {
+  "key": "tool",
+  "name_ko": "철거 도구",
+  "name_en": "Breaking tools",
+  "levels": [
+   {
+    "name_ko": "망치",
+    "name_en": "Hammer",
+    "effect_ko": "기본 작업 속도",
+    "effect_en": "Basic speed",
+    "price": 0,
+    "value": 1.0
+   },
+   {
+    "name_ko": "전동 공구",
+    "name_en": "Power tools",
+    "effect_ko": "작업 시간 −25%",
+    "effect_en": "Work time −25%",
+    "price": 2000000,
+    "value": 0.75
+   },
+   {
+    "name_ko": "유압 장비",
+    "name_en": "Hydraulic gear",
+    "effect_ko": "작업 시간 −45%",
+    "effect_en": "Work time −45%",
+    "price": 60000000,
+    "value": 0.55
+   }
+  ]
+ },
+ {
+  "key": "appraise",
+  "name_ko": "감정",
+  "name_en": "Appraisal",
+  "levels": [
+   {
+    "name_ko": "감정 도감",
+    "name_en": "Reference book",
+    "effect_ko": "희귀 등급까지 무료 감정",
+    "effect_en": "Free up to Rare",
+    "price": 0,
+    "value": 2
+   },
+   {
+    "name_ko": "휴대용 감정기",
+    "name_en": "Portable analyser",
+    "effect_ko": "영웅 등급까지 무료 감정",
+    "effect_en": "Free up to Epic",
+    "price": 3000000,
+    "value": 3
+   },
+   {
+    "name_ko": "정밀 분석기",
+    "name_en": "Precision analyser",
+    "effect_ko": "모든 등급 무료 감정",
+    "effect_en": "Free for every grade",
+    "price": 80000000,
+    "value": 5
+   }
+  ]
+ },
+ {
+  "key": "vehicle",
+  "name_ko": "차량",
+  "name_en": "Vehicle",
+  "levels": [
+   {
+    "name_ko": "낡은 승합차",
+    "name_en": "Old van",
+    "effect_ko": "용량 24",
+    "effect_en": "Capacity 24",
+    "price": 0,
+    "value": 24
+   },
+   {
+    "name_ko": "화물트럭",
+    "name_en": "Box truck",
+    "effect_ko": "용량 40",
+    "effect_en": "Capacity 40",
+    "price": 4000000,
+    "value": 40
+   },
+   {
+    "name_ko": "대형 운송 차량",
+    "name_en": "Heavy carrier",
+    "effect_ko": "용량 70",
+    "effect_en": "Capacity 70",
+    "price": 90000000,
+    "value": 70
+   }
+  ]
+ },
+ {
+  "key": "business",
+  "name_ko": "사업장",
+  "name_en": "Business",
+  "levels": [
+   {
+    "name_ko": "작은 차고",
+    "name_en": "Small garage",
+    "effect_ko": "창고 30칸",
+    "effect_en": "Storage 30",
+    "price": 0,
+    "value": 30
+   },
+   {
+    "name_ko": "개인 창고",
+    "name_en": "Private warehouse",
+    "effect_ko": "창고 80칸, 상차 직원 1명",
+    "effect_en": "Storage 80, one loader",
+    "price": 10000000,
+    "value": 80
+   },
+   {
+    "name_ko": "직원·자체 경매장",
+    "name_en": "Staff and auction house",
+    "effect_ko": "창고 200칸, 출품 수수료 5%",
+    "effect_en": "Storage 200, listing fee 5%",
+    "price": 300000000,
+    "value": 200
+   }
+  ]
+ }
+]

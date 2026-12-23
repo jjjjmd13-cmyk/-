@@ -22,6 +22,11 @@ func _ready() -> void:
 	get_tree().quit(0 if fails == 0 else 1)
 
 
+func practice_run() -> RunController:
+	var lot := LotGenerator.practice_lot()
+	return RunController.new(main.config, LotGenerator.contents(lot), SiteLayout.build(lot.site, 0).containers, 700000)
+
+
 func check(ok: bool, what: String) -> void:
 	print("  ", "통과" if ok else "실패", "  ", what)
 	if not ok:
@@ -247,7 +252,7 @@ func to_van_and_load() -> float:
 func t04() -> void:
 	await begin(true)
 	check(main.run.bag_used() == 4 and main.hud.timer_label.text == "00:14", "재현 시작: 가방 4 / 6, " + main.hud.timer_label.text)
-	print("  측정  금고 앞에서 적재 구역까지 %.2fm" % main.site.van_distance(ArcadeSite.SAFE_STAND))
+	print("  측정  금고 앞에서 적재 구역까지 %.2fm" % main.site.van_distance(Site.SAFE_STAND))
 	await to_van_and_load()
 	await hold_leave()
 	var r := main.run.result
@@ -305,7 +310,7 @@ func t06() -> void:
 func t07_logic() -> void:
 	for spec in [[1010000, true, "마감 0.01초 전"], [1000000, false, "정확히 마감"], [990000, false, "마감 0.01초 후"]]:
 		for step in [0.001, 1.0 / 60.0, 0.5, 5.0]:
-			var run := RunController.new(main.config, ArcadeSite.CONTENTS)
+			var run := practice_run()
 			var signals := [0]
 			run.finished.connect(func(_r): signals[0] += 1)
 			run.start()
@@ -326,7 +331,7 @@ func t07_scene() -> void:
 	main.new_run()
 	await frames(3)
 	var r := main.run
-	check(r.run_id != old and r.remaining() == 90.0 and r.stage == 0 and r.settle_count == 0 and r.cash == 1300000, "붕괴 연출 중 재시작: 시간·경고·정산 초기화")
+	check(r.run_id != old and r.remaining() == 90.0 and r.stage == 0 and r.settle_count == 0 and r.bid == 700000, "붕괴 연출 중 재시작: 시간·경고·정산 초기화")
 	check(not main.sounds.is_playing("stage_3") and not main.sounds.is_playing("stage_5") and not main.site._beacon.visible, "이전 회차 경고음과 경광등 없음")
 	await frames(300)
 	check(main.menus.current == "" and r.phase == Phase.READY, "이전 회차 결과 화면이 뒤늦게 뜨지 않음")
@@ -336,8 +341,22 @@ func t07_scene() -> void:
 
 
 func extra() -> void:
+	# Q는 가장 최근에 주운 물건부터 내려놓는다.
+	var order := practice_run()
+	order.start()
+	for k in ["manual", "cartridge"]:
+		order.pick(order.id_of(k))
+	check(order.next_drop() == order.id_of("cartridge"), "설명서→게임팩 순서면 게임팩부터 내려놓음")
+	order.drop(order.id_of("cartridge"))
+	check(order.next_drop() == order.id_of("manual"), "다음은 설명서")
+	order.pick(order.id_of("cartridge"))
+	order.pick(order.id_of("poster"))
+	order.drop(order.id_of("poster"))
+	check(order.next_drop() == order.id_of("cartridge"), "다시 주운 물건이 가장 최근으로 기록됨")
+	order.pick(order.id_of("crt"))
+	check(order.next_drop() == order.id_of("crt"), "양손 짐이 우선")
 	# 여러 경계를 한 번에 넘음
-	var run := RunController.new(main.config, ArcadeSite.CONTENTS)
+	var run := practice_run()
 	var stages := []
 	run.stage_changed.connect(func(s): stages.append(s))
 	run.start()
@@ -371,4 +390,5 @@ func extra() -> void:
 	check(await go(1.8, -2), "적재 뒤 현장 재진입")
 	await go(1.8, 3.3)
 	await hold_leave()
-	check(main.run.result.get("sales") == 800000 and main.menus.current == "result", "귀환 후 결과 화면")
+	print("  측정  던진 간판의 가치 ", main.run.result.get("sales"))
+	check(main.run.result.get("sales") == main.run.worth(main.run.id_of("neon_sign")) and main.run.result.sales < 800000 and main.menus.current == "result", "귀환 후 결과 화면")

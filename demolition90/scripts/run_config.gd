@@ -1,20 +1,23 @@
 class_name RunConfig
 extends Resource
-## 임시 수치와 장비 성능을 모아 둔 곳. data/arcade_config.tres 를 에디터에서 열어 고친다.
+## 규칙과 경제의 임시 수치를 모아 둔 곳. data/run_config.tres 를 에디터에서 열어 고친다.
+## 물건·현장·장비는 data/*.json 에 있다.
 
 @export_group("돈 (원)")
 @export var start_cash: int = 2_000_000
-## P1은 고정 낙찰가. P2에서 실제 경매로 바꾼다.
-@export var bid_price: int = 700_000
+## 연습과 14초 재현에서만 쓰는 고정 낙찰가
+@export var practice_bid: int = 700_000
 
 @export_group("시간 (초)")
 @export var run_seconds: float = 90.0
 ## 남은 시간이 이 값 이하가 되면 다음 경고 단계로 간다.
 @export var stage_seconds: Array[float] = [60.0, 30.0, 15.0, 5.0, 0.0]
-@export var safe_seconds: float = 8.0
-@export var drawer_seconds: float = 1.0
 @export var load_seconds: float = 1.0
 @export var leave_seconds: float = 1.0
+@export var dismantle_seconds: float = 5.0
+@export var worker_seconds: float = 4.0
+## 도구가 줄여 주는 작업 시간 배율. 서랍에는 적용하지 않는다.
+@export var tool_factor: float = 1.0
 
 @export_group("이동 (m/s)")
 @export var walk_speed: float = 2.8
@@ -28,16 +31,34 @@ extends Resource
 @export var bag_slots: int = 6
 @export var van_capacity: int = 24
 @export var reach: float = 2.3
+@export var light_level: int = 0
+@export var worker: bool = false
+
+@export_group("파손")
+@export var damage_speed: float = 2.5
+@export var damage_scale: float = 0.12
+
+@export_group("경매")
+@export var bid_close_seconds: float = 3.0
+@export var bid_open_seconds: float = 10.0
+@export var bid_step_min: int = 50_000
+@export var bid_step_ratio: float = 0.05
+
+@export_group("사업")
+@export var lots_per_day: int = 4
+## 누적 판매액이 이 값을 넘으면 2·3·4단계 현장이 열린다.
+@export var tier_sales: Array[int] = [0, 8_000_000, 60_000_000, 600_000_000]
+@export var repair_cost_ratio: float = 0.35
+@export var appraise_fee_ratio: float = 0.03
+@export var listing_fee_ratio: float = 0.1
+@export var listing_days: int = 2
+@export var exhibit_income_ratio: float = 0.004
+@export var ending_exhibits: int = 5
 
 @export_group("14초 금고 재현")
 @export var repro_seconds: float = 14.0
 @export var repro_rare_value: int = 300_000_000
 
-@export_group("물건")
-@export var items: Array[ItemDef] = []
-## 재현 시나리오에서만 가방에 넣는 판매가 0원 검사용 물건
-@export var dummy_item: ItemDef
-
 
 static func load_default() -> RunConfig:
-	return load("res://data/arcade_config.tres") as RunConfig
+	return load("res://data/run_config.tres") as RunConfig
