@@ -148,6 +148,10 @@ func closed_window(wall: Node3D, length: float) -> void:
 		detail.rotation.y = PI / 2
 		detail.scale.x = length - 0.04
 		detail.position.x = 0.115
+		if site_key == "laundry":
+			# 윗단은 창틀에 고정하고 블라인드를 걷어 통로로 햇빛이 들어오게 한다.
+			detail.scale.y = 0.24
+			detail.position.y = detail.get_aabb().end.y * (1.0 - detail.scale.y)
 		wall.add_child(detail)
 
 
@@ -188,11 +192,13 @@ func landscape(site: Node3D, deck: bool) -> void:
 				border.rotation.y = PI / 2
 				site.add_child(border)
 	if garden or site_key in ["hospital", "school", "hotel", "museum", "job_house"]:
+		# 시골집은 담장에서 나무를 더 띄워 침대 쪽 창에 볕이 닿게 한다.
+		var tree_line := -15.7 if site_key == "country_house" else -13.1
 		var count := 9 if garden else 4
 		for i in count:
 			var tree := _part("Outlook", "canopy")
 			if tree:
-				var dist := -13.1 - 1.5 * sin(i * 8.1)
+				var dist := tree_line - 1.5 * sin(i * 8.1)
 				tree.position = Vector3(dist, -0.06, 3.3 - i * (3.8 if garden else 5.6))
 				tree.rotation.y = i * 1.79
 				tree.scale = Vector3.ONE * (1.1 + 0.26 * cos(i * 2.7))
@@ -200,19 +206,21 @@ func landscape(site: Node3D, deck: bool) -> void:
 
 
 func daylight(site: Node3D, lamps: Array) -> void:
+	# 왼쪽 창에서 바닥까지 볕이 드는 세 현장은 Site의 원래 태양 각도와 주변광 세기를 유지한다.
+	var window_sun := site_key in ["country_house", "laundry", "diner"]
 	for child in site.get_children():
 		if child is DirectionalLight3D:
 			child.light_color = Color(profile.sun)
 			child.light_energy = profile.sun_energy
-			child.light_angular_distance = 1.45
-			var pitch := 0.59
-			if site_key in ["motel", "country_house", "mansion", "school", "diner"]:
-				pitch = 0.37
-			child.look_at_from_position(Vector3.ZERO, Vector3(0.92, -pitch, -0.46))
+			if not window_sun:
+				child.light_angular_distance = 1.45
+				var pitch := 0.37 if site_key in ["motel", "mansion", "school"] else 0.59
+				child.look_at_from_position(Vector3.ZERO, Vector3(0.92, -pitch, -0.46))
 		elif child is WorldEnvironment:
 			var env: Environment = child.environment
 			env.ambient_light_color = Color(profile.sky)
-			env.ambient_light_energy = 0.39 if site_key not in ["pcroom", "casino", "motel"] else 0.27
+			if not window_sun:
+				env.ambient_light_energy = 0.39 if site_key not in ["pcroom", "casino", "motel"] else 0.27
 			env.background_color = Color(profile.sky).lightened(0.21)
 			env.ssao_radius = 0.68
 			env.ssao_intensity = 2.15

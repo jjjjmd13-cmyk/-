@@ -20,6 +20,23 @@ func _check(ok: bool, message: String) -> void:
 		push_error(message)
 
 
+## 창으로 드는 햇빛이 실내등이나 주변광에 묻히지 않는지 구형 배치에서도 확인한다.
+func _check_daylight(place: GenericSite, key: String) -> void:
+	var suns := place.find_children("*", "DirectionalLight3D", true, false)
+	_check(suns.size() == 1, key + " 태양 개수")
+	if suns.size() != 1:
+		return
+	var sun := suns[0] as DirectionalLight3D
+	var direction := Vector3(0.88, -0.5, -0.2).normalized()
+	_check((-sun.global_basis.z).is_equal_approx(direction), key + " 창가 햇빛 방향")
+	_check(sun.shadow_enabled and sun.light_angular_distance <= 1.0, key + " 창틀 그림자")
+	var envs := place.find_children("*", "WorldEnvironment", true, false)
+	_check(envs.size() == 1, key + " 주변광")
+	if envs.size() == 1:
+		var env: Environment = envs[0].environment
+		_check(is_equal_approx(env.ambient_light_energy, 0.3), key + " 주변광 세기")
+
+
 func _run() -> void:
 	var profiles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Style.PROFILES))
 	_check(profiles.size() == 19 and not profiles.has("arcade"), "은하오락실 제외")
@@ -52,6 +69,8 @@ func _run() -> void:
 			var place := Site.create(key) as GenericSite
 			root.add_child(place)
 			place.setup(run, layout)
+			if key in ["country_house", "laundry", "diner"]:
+				_check_daylight(place, key)
 			_check(place._lamps.size() == layout.lamps.size(), key + " 등 개수")
 			var visible_props := place.find_children("prop_*", "MeshInstance3D", true, false)
 			_check(visible_props.size() == layout.props.size(), key + " 가구 수")
@@ -81,6 +100,9 @@ func _run() -> void:
 					lamps_seen += 1
 				if is_equal_approx(mesh.global_position.x, -4.885):
 					windows += 1
+					if key == "laundry":
+						var blind := mesh.global_transform * mesh.get_aabb()
+						_check(blind.position.y > 2.45 and blind.end.y <= 2.8, "세탁소 블라인드 높이")
 					var covered := false
 					for w in layout.walls:
 						if w.mat == "glass" and is_equal_approx(w.pos.z, mesh.global_position.z):
