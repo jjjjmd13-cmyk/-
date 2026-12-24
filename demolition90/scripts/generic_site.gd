@@ -1,30 +1,32 @@
 class_name GenericSite
 extends Site
 ## 시드별 벽과 물건 자리는 SiteLayout이 정한다. 장식에는 별도 충돌체가 없다.
-## 건물 묶음, 가구 묶음, 몰딩 색, 조명 색
+const InteriorStyle := preload("res://scripts/interior_style.gd")
+## 원래 건물과 현장별 소품 묶음
 const FINISH := {
-	country_house = ["MainStreet", "Shops", "71402c", "ffdeac"],
-	store = ["MainStreet", "Shops", "115760", "e0f2ff"],
-	laundry = ["MainStreet", "Shops", "2e5866", "e0f2ff"],
-	diner = ["MainStreet", "Shops", "633926", "ffdeac"],
-	pcroom = ["MainStreet", "Shops", "242746", "9ec6ff"],
-	motel = ["City", "Shops", "472633", "ffdeac"],
-	school = ["City", "Shops", "5b3b26", "ffdeac"],
-	hospital = ["City", "Shops", "477b7e", "e0f2ff"],
-	department = ["City", "Shops", "3d474a", "e0f2ff"],
-	hotel = ["City", "Shops", "472c25", "ffdeac"],
-	casino = ["Grand", "Suites", "391e2a", "ffdeac"],
-	bank = ["Grand", "Suites", "363839", "e0f2ff"],
-	mansion = ["Grand", "Suites", "522e21", "ffdeac"],
-	museum = ["Grand", "Suites", "42312c", "ffdeac"],
-	cruise = ["Grand", "Suites", "2e3c52", "ffdeac"],
-	job_house = ["Jobs", "Suites", "865438", "ffdeac"],
-	job_storage = ["Jobs", "Suites", "3b4849", "e0f2ff"],
-	job_office = ["Jobs", "Suites", "3b464e", "e0f2ff"],
-	job_villa = ["Jobs", "Suites", "87604a", "ffdeac"],
+	country_house = ["MainStreet", "Shops"],
+	store = ["MainStreet", "Shops"],
+	laundry = ["MainStreet", "Shops"],
+	diner = ["MainStreet", "Shops"],
+	pcroom = ["MainStreet", "Shops"],
+	motel = ["City", "Shops"],
+	school = ["City", "Shops"],
+	hospital = ["City", "Shops"],
+	department = ["City", "Shops"],
+	hotel = ["City", "Shops"],
+	casino = ["Grand", "Suites"],
+	bank = ["Grand", "Suites"],
+	mansion = ["Grand", "Suites"],
+	museum = ["Grand", "Suites"],
+	cruise = ["Grand", "Suites"],
+	job_house = ["Jobs", "Suites"],
+	job_storage = ["Jobs", "Suites"],
+	job_office = ["Jobs", "Suites"],
+	job_villa = ["Jobs", "Suites"],
 }
 
 var _finish: Array
+var _style: InteriorStyle
 
 
 ## 건물 장식은 현장 좌표로 제작했다. 붕괴할 때 원래 벽을 따라 움직이도록 붙인다.
@@ -42,9 +44,10 @@ func _dress(parent: Node3D, section: String) -> bool:
 
 
 func _build_building() -> void:
-	_finish = FINISH.get(layout.site.key, ["", "", "6e4a30", "ffe2bc"])
+	_finish = FINISH[layout.site.key]
+	_style = InteriorStyle.new(layout.site.key)
 	var d := layout.depth
-	var floor_box := _solid(Vector3(10, 0.2, d), Vector3(0, -0.1, -d / 2), Art.mat(layout.site.floor), false)
+	var floor_box := _solid(Vector3(10, 0.2, d), Vector3(0, -0.1, -d / 2), _style.surface("floor"), false)
 	floor_box.name = "Floor"
 	_dress(floor_box, "floor")
 	var decorated := false
@@ -52,6 +55,10 @@ func _build_building() -> void:
 	for w in layout.walls:
 		var wall := _solid(w.size, w.pos, _wall_mat(w.mat))
 		var p: Vector3 = w.pos
+		if w.mat == "frame":
+			_style.windows(wall, p)
+		elif w.mat == "glass":
+			_style.closed_window(wall, w.size.z)
 		if is_equal_approx(p.z, 0.0) and p.y > 2.6:
 			_dress(wall, "entry")
 		elif is_equal_approx(p.z, -d) and w.size.x > 9.0:
@@ -73,10 +80,10 @@ func _build_building() -> void:
 	var roof_start := -2.22 if deck else -5.1
 	var pieces := 4
 	for i in pieces:
-		var ceiling := _solid(Vector3(5.1 - roof_start, 0.16, d / pieces), Vector3((5.1 + roof_start) * 0.5, H + 0.08, -d * (i + 0.5) / pieces), Art.mat("concrete"))
+		var ceiling := _solid(Vector3(5.1 - roof_start, 0.16, d / pieces), Vector3((5.1 + roof_start) * 0.5, H + 0.08, -d * (i + 0.5) / pieces), _style.surface("ceiling"))
 		if i == 1:
 			_dress(ceiling, "ceiling")
-	var trim := Art.mat("wood", _finish[2])
+	var trim := Art.mat("wood", _style.profile.trim)
 	for w in layout.walls:
 		if w.mat == "wall" and w.pos.y - w.size.y / 2 < 0.05 and w.size.y > 1:
 			_fall.append(_deco(Vector3(w.size.x + 0.03, 0.12, w.size.z + 0.03), Vector3(w.pos.x, 0.06, w.pos.z), trim))
@@ -84,11 +91,12 @@ func _build_building() -> void:
 		_build_prop(p)
 	_build_safe_stand()
 	for p in layout.lamps:
-		var tube := Art.part("Fluorescent")
-		tube.position = p + Vector3.DOWN * 0.35
+		var tube := _style.lamp()
+		tube.position = p
 		add_child(tube)
 		_fall.append(tube)
-		_add_lamp(p + Vector3.DOWN * 0.52, 1.0, 5.6, Color(_finish[3]))
+		var drop := 0.68 if _style.profile.pendant in ["paper", "weave", "lantern", "globe", "cone", "industrial"] else 0.44
+		_add_lamp(p + Vector3.DOWN * drop, _style.profile.lamp_energy, 5.6, Color(_style.profile.light))
 	_label(Catalog.text(layout.site, "name"), Vector3(1.8, 2.99, 0.28), 0, 74, Color(0.95, 0.85, 0.55))
 	if not layout.plan.is_empty():
 		for gate in layout.plan.gates:
@@ -108,6 +116,21 @@ func _build_building() -> void:
 	for x in [1.03, 2.57]:
 		for i in 11:
 			_fall.append(_deco(Vector3(0.1, 0.2, 0.2), Vector3(x, 0.1 + i * 0.2, layout.back_z), Art.mat("yellow" if i % 2 == 0 else "black")))
+
+
+func _wall_mat(kind: String) -> Material:
+	if kind == "wall":
+		return _style.surface("wall")
+	if kind == "frame":
+		return Art.mat("wood", _style.profile.trim)
+	return super._wall_mat(kind)
+
+
+func _build_light() -> void:
+	super._build_light()
+	_style.daylight(self, _lamps)
+	if not layout.plan.is_empty():
+		_style.landscape(self, layout.plan.get("deck", false))
 
 
 func _solid(size: Vector3, pos: Vector3, material: Material, falls := true) -> StaticBody3D:
@@ -138,10 +161,13 @@ func _build_prop(p: Dictionary) -> void:
 	var s: Vector3 = p.size
 	var body := _hit_box(s, p.pos + Vector3.UP * s.y / 2, p.yaw)
 	_fall.append(body)
-	var view := Art.piece(_finish[1], "prop_%s_%s" % [layout.site.key, p.kind])
+	var view := _style.prop(p.kind)
+	if view == null:
+		view = Art.piece(_finish[1], "prop_%s_%s" % [layout.site.key, p.kind])
 	if view == null:
 		view = Art.piece("Furniture", "prop_" + str(p.kind))
 	if view != null:
+		_style.desk_detail(view, p.kind)
 		view.position.y = -s.y / 2
 		body.add_child(view)
 		return
@@ -174,7 +200,7 @@ func _build_prop(p: Dictionary) -> void:
 			for x in [-1, 1]:
 				add.call(Vector3(0.05, s.y, s.z), Vector3(x * (s.x / 2 - 0.025), s.y / 2, 0), frame)
 			add.call(Vector3(s.x, s.y, 0.02), Vector3(0, s.y / 2, -s.z / 2 + 0.01), frame)
-			var hues := ["6b2e2e", "2e4a6b", "8a7a4a", "3d5c3d", "5c4470"]
+			var hues := ["6b2e2e", "2e4a6b", "8a7a4a"]
 			for i in 14:
 				var h := 0.16 + (i * 7 % 5) * 0.02
 				add.call(Vector3(0.06, h, s.z * 0.6), Vector3(-s.x / 2 + 0.12 + (i % 7) * (s.x - 0.24) / 6, 0.07 + (1 + i / 7) * (s.y - 0.07) / 3 - (s.y - 0.07) / 3 + h / 2, 0), Art.plain(Color(hues[i % 5])))
